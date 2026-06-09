@@ -1,0 +1,3 @@
+1. Stripe webhook (production) — când vei seta domeniul în Vercel, îți dau comanda exactă pentru a configura destinația în Stripe Dashboard
+2. Vercel deployment — variabilele de environment din .env.local trebuie adăugate în Vercel (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_*, NEXT_PUBLIC_APP_URL cu URL-ul real)
+3. WordPress CMS — WORDPRESS_API_URL din .env.local e placeholder; când ai un site WordPress, actualizezi variabila
