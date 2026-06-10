@@ -1,0 +1,25 @@
+import { LoginForm } from "@/components/auth/LoginForm";
+import Link from "next/link";
+
+export default function LoginPage() {
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 bg-gray-50 dark:bg-gray-950">
+      <div className="w-full max-w-md">
+        <Link href="/" className="block text-center text-2xl font-bold text-blue-600 mb-8">
+          HandyFlow
+        </Link>
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-8">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Bun venit înapoi!</h1>
+          <p className="text-gray-500 dark:text-gray-400 text-sm mb-8">Autentifică-te în contul tău HandyFlow.</p>
+          <LoginForm />
+          <p className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
+            Nu ai cont?{" "}
+            <Link href="/auth/register" className="text-blue-600 hover:underline font-medium">
+              Înregistrare gratuită
+            </Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

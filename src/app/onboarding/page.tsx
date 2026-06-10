@@ -1,0 +1,42 @@
+import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { OnboardingForm } from "@/components/auth/OnboardingForm";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
+
+export default async function OnboardingPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) redirect("/auth/login");
+
+  const { data: meta } = await supabase
+    .from("user_meta")
+    .select("onboarding_completed, role")
+    .eq("user_id", user.id)
+    .single();
+
+  if (meta?.onboarding_completed) redirect("/dashboard");
+
+  return (
+    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-gray-50 dark:bg-gray-950">
+      <div className="w-full max-w-lg">
+        <div className="text-center mb-8">
+          <span className="text-2xl font-bold text-blue-600">HandyFlow</span>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mt-4 mb-2">
+            Bun venit! Hai să-ți configurăm contul.
+          </h1>
+          <p className="text-gray-500 dark:text-gray-400 text-sm">
+            Durează mai puțin de 2 minute.
+          </p>
+        </div>
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-8">
+          <OnboardingForm userId={user.id} role={meta?.role ?? "professional"} />
+        </div>
+      </div>
+    </div>
+  );
+}

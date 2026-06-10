@@ -1,0 +1,175 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/client";
+import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/ui/Button";
+import { TRADE_LABELS, type TradeType } from "@/types";
+import { slugify } from "@/lib/utils";
+import { CheckCircle } from "lucide-react";
+
+const schema = z.object({
+  display_name: z.string().min(2, "Minim 2 caractere"),
+  trade: z.string(),
+  city: z.string().min(2, "Introdu orașul"),
+  county: z.string().min(2, "Introdu județul"),
+  country: z.string().min(1),
+  phone: z.string().optional(),
+  preferred_currency: z.enum(["RON", "EUR", "GBP"]),
+  communication_tone: z.enum(["tu", "dumneavoastra"]),
+});
+
+type FormData = z.infer<typeof schema>;
+
+const STEPS = ["Profil", "Locație", "Preferințe"] as const;
+
+interface Props {
+  userId: string;
+  role: string;
+}
+
+export function OnboardingForm({ userId, role }: Props) {
+  const router = useRouter();
+  const [step, setStep] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const isProfessional = role === "professional";
+
+  const { register, handleSubmit, watch, formState: { errors } } = useForm<FormData>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      trade: "electrician",
+      country: "RO" as string,
+      preferred_currency: "RON" as const,
+      communication_tone: "dumneavoastra" as const,
+      display_name: "",
+      city: "",
+      county: "",
+    },
+  });
+
+  const onSubmit = async (data: FormData) => {
+    setSaving(true);
+    setError(null);
+    const supabase = createClient();
+
+    const slug = slugify(`${data.display_name}-${data.city}-${Math.random().toString(36).slice(2, 6)}`);
+
+    const [profileRes, metaRes] = await Promise.all([
+      supabase.from("web_profiles").update({
+        display_name: data.display_name,
+        trade: data.trade,
+        city: data.city,
+        county: data.county,
+        country: data.country,
+        phone: data.phone ?? null,
+        slug,
+      }).eq("user_id", userId),
+
+      supabase.from("user_meta").update({
+        onboarding_completed: true,
+        preferred_currency: data.preferred_currency,
+        communication_tone: data.communication_tone,
+      }).eq("user_id", userId),
+    ]);
+
+    const firstError = profileRes.error ?? metaRes.error;
+    if (firstError) {
+      setError("Eroare la salvare. Încearcă din nou.");
+      setSaving(false);
+      return;
+    }
+
+    router.push("/dashboard");
+  };
+
+  const tradeOptions = Object.entries(TRADE_LABELS).map(([v, l]) => ({ value: v, label: l }));
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+      {/* Step indicator */}
+      <div className="flex gap-2 mb-2">
+        {STEPS.map((s, i) => (
+          <div key={s} className="flex-1 flex flex-col items-center gap-1">
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${i < step ? "bg-green-500 text-white" : i === step ? "bg-blue-600 text-white" : "bg-gray-200 dark:bg-gray-700 text-gray-500"}`}>
+              {i < step ? <CheckCircle className="h-4 w-4" /> : i + 1}
+            </div>
+            <span className="text-xs text-gray-500 dark:text-gray-400 hidden sm:block">{s}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Step 0: Profil */}
+      {step === 0 && (
+        <>
+          <Input label="Nume și prenume" error={errors.display_name?.message} {...register("display_name")} />
+          {isProfessional && (
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Meseria</label>
+              <select className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-sm min-h-[44px]" {...register("trade")}>
+                {tradeOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+          )}
+          <Input label="Telefon (opțional)" type="tel" placeholder="+40 700 000 000" {...register("phone")} />
+          <Button type="button" onClick={() => setStep(1)} size="lg" className="w-full">Continuă →</Button>
+        </>
+      )}
+
+      {/* Step 1: Locatie */}
+      {step === 1 && (
+        <>
+          <Input label="Orașul" placeholder="ex: Cluj-Napoca" error={errors.city?.message} {...register("city")} />
+          <Input label="Județul" placeholder="ex: Cluj" error={errors.county?.message} {...register("county")} />
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Țara</label>
+            <select className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-sm min-h-[44px]" {...register("country")}>
+              <option value="RO">România</option>
+              <option value="MD">Republica Moldova</option>
+            </select>
+          </div>
+          <div className="flex gap-3">
+            <Button type="button" variant="secondary" onClick={() => setStep(0)} size="lg" className="flex-1">← Înapoi</Button>
+            <Button type="button" onClick={() => setStep(2)} size="lg" className="flex-1">Continuă →</Button>
+          </div>
+        </>
+      )}
+
+      {/* Step 2: Preferinte */}
+      {step === 2 && (
+        <>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Moneda preferată</label>
+            <select className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-sm min-h-[44px]" {...register("preferred_currency")}>
+              <option value="RON">RON (leu românesc)</option>
+              <option value="EUR">EUR (euro)</option>
+              <option value="GBP">GBP (liră sterlină)</option>
+            </select>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Ton comunicare cu clienți</label>
+            <select className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-sm min-h-[44px]" {...register("communication_tone")}>
+              <option value="dumneavoastra">Formal — Dumneavoastră</option>
+              <option value="tu">Informal — Tu</option>
+            </select>
+            <p className="text-xs text-gray-500 dark:text-gray-400">Aplică la ofertele generate automat. Poți schimba per ofertă.</p>
+          </div>
+
+          {error && (
+            <div className="rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 px-4 py-3 text-sm text-red-700 dark:text-red-300">
+              {error}
+            </div>
+          )}
+
+          <div className="flex gap-3">
+            <Button type="button" variant="secondary" onClick={() => setStep(1)} size="lg" className="flex-1">← Înapoi</Button>
+            <Button type="submit" loading={saving} size="lg" className="flex-1">Finalizează ✓</Button>
+          </div>
+        </>
+      )}
+    </form>
+  );
+}

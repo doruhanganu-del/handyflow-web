@@ -1,0 +1,85 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { createClient } from "@/lib/supabase/server";
+import { SiteNav } from "@/components/site/SiteNav";
+import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/components/site/ProfileCard";
+import { isValidTradeSlug, tradeLabel, locationSlug, locationLabel } from "@/lib/trades";
+
+interface Props {
+  params: Promise<{ trade: string; location: string }>;
+}
+
+async function fetchMatches(trade: string, location: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("web_profiles")
+    .select(PROFILE_CARD_COLUMNS)
+    .eq("trade", trade)
+    .eq("is_trade_public", true)
+    .neq("slug", null)
+    .neq("display_name", "")
+    .limit(500);
+
+  const profiles = (data ?? []) as unknown as DirectoryProfile[];
+  const matched = profiles.filter((p) => locationSlug(p.county, p.city) === location);
+  const label = matched.length
+    ? locationLabel(matched[0].county, matched[0].city)
+    : null;
+  return { matched, label };
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { trade, location } = await params;
+  if (!isValidTradeSlug(trade)) return { title: "Meseriași — HandyFlow" };
+  const tLabel = tradeLabel(trade);
+  const { label } = await fetchMatches(trade, location);
+  const where = label ?? location;
+  return {
+    title: `${tLabel} în ${where} | HandyFlow`,
+    description: `${tLabel} disponibili în ${where}. Vezi profiluri, recenzii și contactează direct pe HandyFlow.`,
+    alternates: { canonical: `/meseriasi/${trade}/${location}` },
+  };
+}
+
+export default async function TradeLocationPage({ params }: Props) {
+  const { trade, location } = await params;
+  if (!isValidTradeSlug(trade)) notFound();
+
+  const tLabel = tradeLabel(trade);
+  const { matched, label } = await fetchMatches(trade, location);
+
+  // Avoid thin/empty indexable pages.
+  if (matched.length === 0) notFound();
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <SiteNav />
+
+      <div className="max-w-6xl mx-auto px-4 py-10">
+        <nav className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          <Link href="/meseriasi" className="hover:text-blue-600">Meseriași</Link>
+          <span className="mx-2">/</span>
+          <Link href={`/meseriasi/${trade}`} className="hover:text-blue-600">{tLabel}</Link>
+          <span className="mx-2">/</span>
+          <span className="text-gray-700 dark:text-gray-300">{label}</span>
+        </nav>
+
+        <header className="mb-8">
+          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-2">
+            {tLabel} în {label}
+          </h1>
+          <p className="text-gray-500 dark:text-gray-400">
+            {matched.length} specialist(i) în zona ta.
+          </p>
+        </header>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {matched.map((p) => (
+            <ProfileCard key={p.id} p={p} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

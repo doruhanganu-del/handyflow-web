@@ -1,0 +1,110 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { createClient } from "@/lib/supabase/server";
+import { SiteNav } from "@/components/site/SiteNav";
+import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/components/site/ProfileCard";
+import { isValidTradeSlug, tradeLabel, locationSlug, locationLabel } from "@/lib/trades";
+import { MapPin } from "lucide-react";
+
+interface Props {
+  params: Promise<{ trade: string }>;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { trade } = await params;
+  if (!isValidTradeSlug(trade)) return { title: "Meseriași — HandyFlow" };
+  const label = tradeLabel(trade);
+  return {
+    title: `${label} în România — Găsește un specialist | HandyFlow`,
+    description: `Listă de ${label.toLowerCase()} verificați pe HandyFlow. Alege localitatea și contactează direct specialistul potrivit.`,
+    alternates: { canonical: `/meseriasi/${trade}` },
+  };
+}
+
+async function fetchTradeProfiles(trade: string): Promise<DirectoryProfile[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("web_profiles")
+    .select(PROFILE_CARD_COLUMNS)
+    .eq("trade", trade)
+    .eq("is_trade_public", true)
+    .neq("slug", null)
+    .neq("display_name", "")
+    .limit(200);
+  return (data ?? []) as unknown as DirectoryProfile[];
+}
+
+export default async function TradePage({ params }: Props) {
+  const { trade } = await params;
+  if (!isValidTradeSlug(trade)) notFound();
+
+  const label = tradeLabel(trade);
+  const profiles = await fetchTradeProfiles(trade);
+
+  // Distinct locations among these professionals, for sub-page links.
+  const locations = new Map<string, string>();
+  for (const p of profiles) {
+    const slug = locationSlug(p.county, p.city);
+    if (slug && !locations.has(slug)) locations.set(slug, locationLabel(p.county, p.city));
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <SiteNav />
+
+      <div className="max-w-6xl mx-auto px-4 py-10">
+        <nav className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          <Link href="/meseriasi" className="hover:text-blue-600">Meseriași</Link>
+          <span className="mx-2">/</span>
+          <span className="text-gray-700 dark:text-gray-300">{label}</span>
+        </nav>
+
+        <header className="mb-8">
+          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-2">
+            {label} în România
+          </h1>
+          <p className="text-gray-500 dark:text-gray-400">
+            {profiles.length > 0
+              ? `${profiles.length} specialist(i) disponibili.`
+              : "Încă nu avem specialiști listați pentru această meserie."}
+          </p>
+        </header>
+
+        {locations.size > 0 && (
+          <div className="mb-8">
+            <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-1.5">
+              <MapPin className="h-4 w-4" /> Caută pe localități
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {[...locations.entries()].map(([slug, lbl]) => (
+                <Link
+                  key={slug}
+                  href={`/meseriasi/${trade}/${slug}`}
+                  className="px-3.5 py-1.5 rounded-full text-sm font-medium bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-blue-300"
+                >
+                  {lbl}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {profiles.length === 0 ? (
+          <div className="text-center py-16 text-gray-500 dark:text-gray-400">
+            Niciun specialist listat încă.{" "}
+            <Link href="/profesionisti" className="text-blue-600 hover:underline">
+              Ești {label.toLowerCase()}? Înscrie-te.
+            </Link>
+          </div>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {profiles.map((p) => (
+              <ProfileCard key={p.id} p={p} />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
