@@ -17,6 +17,12 @@ export function SiteNav() {
             Meseriași
           </Link>
           <Link
+            href="/locatii-meseriasi"
+            className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 hidden sm:flex items-center min-h-[44px]"
+          >
+            Localități
+          </Link>
+          <Link
             href="/blog"
             className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 hidden sm:flex items-center min-h-[44px]"
           >
