@@ -143,7 +143,7 @@ export default async function BlogPostPage({ params }: Props) {
             Ești meșter? Gestionează-ți oferte și clienți cu HandyFlow.
           </p>
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-            5 oferte gratuite, fără card.
+            Prima lună gratuită, fără card.
           </p>
           <Link
             href="/auth/register?role=professional"

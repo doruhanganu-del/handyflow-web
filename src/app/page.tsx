@@ -39,7 +39,7 @@ export default function HomePage() {
           </h1>
           <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 mb-10 max-w-2xl mx-auto">
             Gestionează clienți, trimite oferte profesionale în PDF, urmărești proiecte și
-            construiești-ți reputația online. Gratuit pentru primele 5 oferte.
+            construiești-ți reputația online. Prima lună gratuită, fără card de credit.
           </p>
 
           {/* Intent cards */}
@@ -98,9 +98,8 @@ export default function HomePage() {
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="text-3xl font-bold mb-4 text-gray-900 dark:text-white">Simplu și transparent</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-10">Începi gratuit. Plătești doar când afacerea ta crește.</p>
-          <div className="grid sm:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-2 gap-4 max-w-xl mx-auto">
             {[
-              { label: "Gratuit", desc: "5 oferte incluse", price: "0 RON", highlight: false },
               { label: "Trial", desc: "1 lună nelimitat", price: "Gratuit", highlight: true },
               { label: "PRO", desc: "Nelimitat + toate funcțiile", price: "49 RON/lună", highlight: false },
             ].map(({ label, desc, price, highlight }) => (
@@ -132,6 +131,17 @@ export default function HomePage() {
           <Link href="/confidentialitate" className="hover:text-blue-600 transition-colors">Confidențialitate</Link>
         </div>
         © {new Date().getFullYear()} HandyFlow. Toate drepturile rezervate.
+        <div className="mt-2">
+          O platformă marca{" "}
+          <a
+            href="https://seo2agency.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-colors"
+          >
+            O2 Digital
+          </a>
+        </div>
       </footer>
     </div>
   );
