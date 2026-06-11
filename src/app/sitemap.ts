@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getAllPostSlugs } from "@/lib/wordpress";
 import { INDEX_TRADES, locationSlug } from "@/lib/trades";
+import { getPopulatedLocalities } from "@/lib/locations";
 
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://handyflow.ro";
 
@@ -11,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: SITE_URL, lastModified: now, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/meseriasi`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/locatii-meseriasi`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/profesionisti`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/contact`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
     { url: `${SITE_URL}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
@@ -85,10 +87,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // WordPress unreachable — skip post routes rather than failing the build.
   }
 
+  // Populated locality pages (/locatii-meseriasi/<slug>).
+  let localityRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const locs = await getPopulatedLocalities();
+    localityRoutes = locs.map((l) => ({
+      url: `${SITE_URL}/locatii-meseriasi/${l.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.6,
+    }));
+  } catch {
+    // Supabase unreachable — skip rather than failing the sitemap.
+  }
+
   return [
     ...staticRoutes,
     ...tradeRoutes,
     ...tradeLocationRoutes,
+    ...localityRoutes,
     ...profileRoutes,
     ...postRoutes,
   ];

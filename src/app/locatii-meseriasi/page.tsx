@@ -1,0 +1,74 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { SiteNav } from "@/components/site/SiteNav";
+import { getPopulatedLocalities } from "@/lib/locations";
+import { MapPin, ChevronRight } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Meseriași pe localități în România | HandyFlow",
+  description:
+    "Găsește meseriași și specialiști în orașul tău. Răsfoiește localitățile din România cu profesioniști disponibili pe HandyFlow.",
+  alternates: { canonical: "/locatii-meseriasi" },
+};
+
+export default async function LocatiiIndexPage() {
+  const localities = await getPopulatedLocalities();
+
+  // Group populated localities by county.
+  const byCounty = new Map<string, typeof localities>();
+  for (const l of localities) {
+    const arr = byCounty.get(l.county) ?? [];
+    arr.push(l);
+    byCounty.set(l.county, arr);
+  }
+  const counties = [...byCounty.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <SiteNav />
+
+      <div className="max-w-6xl mx-auto px-4 py-10">
+        <header className="text-center mb-10">
+          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-3">
+            Meseriași pe localități
+          </h1>
+          <p className="text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">
+            Alege localitatea ta și descoperă specialiștii disponibili în zona ta.
+          </p>
+        </header>
+
+        {counties.length === 0 ? (
+          <div className="text-center py-16 text-gray-500 dark:text-gray-400">
+            Încă nu avem meseriași listați pe localități.{" "}
+            <Link href="/profesionisti" className="text-blue-600 hover:underline">
+              Ești meseriaș? Înscrie-te.
+            </Link>
+          </div>
+        ) : (
+          <div className="space-y-8">
+            {counties.map(([county, items]) => (
+              <section key={county}>
+                <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-1.5">
+                  <MapPin className="h-4 w-4" /> {county}
+                </h2>
+                <div className="flex flex-wrap gap-2">
+                  {items.map((l) => (
+                    <Link
+                      key={l.slug}
+                      href={`/locatii-meseriasi/${l.slug}`}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 transition-colors"
+                    >
+                      {l.city}
+                      <span className="text-xs text-gray-400">{l.count}</span>
+                      <ChevronRight className="h-3.5 w-3.5 text-gray-300" />
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

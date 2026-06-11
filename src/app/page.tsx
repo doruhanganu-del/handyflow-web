@@ -133,6 +133,8 @@ export default async function HomePage() {
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 mb-3">
           <Link href="/meseriasi" className="hover:text-blue-600 transition-colors">Meseriași</Link>
           <span>·</span>
+          <Link href="/locatii-meseriasi" className="hover:text-blue-600 transition-colors">Localități</Link>
+          <span>·</span>
           <Link href="/profesionisti" className="hover:text-blue-600 transition-colors">Pentru profesioniști</Link>
           <span>·</span>
           <Link href="/blog" className="hover:text-blue-600 transition-colors">Blog</Link>
