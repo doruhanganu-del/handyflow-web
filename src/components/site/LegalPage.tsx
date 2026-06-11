@@ -1,4 +1,5 @@
 import { SiteNav } from "./SiteNav";
+import { Footer } from "./Footer";
 import { getPageBySlug } from "@/lib/wordpress";
 
 /**
@@ -39,6 +40,7 @@ export async function LegalPage({
           </div>
         )}
       </article>
+      <Footer />
     </div>
   );
 }

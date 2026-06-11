@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { SiteNav } from "@/components/site/SiteNav";
+import { Footer } from "@/components/site/Footer";
 import { Badge } from "@/components/ui/Badge";
 import { getPostBySlug, getAllPostSlugs, toPlainText } from "@/lib/wordpress";
 import { CalendarDays, User, ChevronLeft } from "lucide-react";
@@ -153,6 +154,7 @@ export default async function BlogPostPage({ params }: Props) {
           </Link>
         </div>
       </article>
+      <Footer />
     </div>
   );
 }

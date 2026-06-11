@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteNav } from "@/components/site/SiteNav";
+import { Footer } from "@/components/site/Footer";
+import { WpContent } from "@/components/site/WpContent";
 import {
   Search,
   Star,
@@ -189,6 +191,9 @@ export default function ProfessionalsPage() {
           </p>
         </div>
       </section>
+
+      <WpContent slug="profesionisti" />
+      <Footer />
     </div>
   );
 }

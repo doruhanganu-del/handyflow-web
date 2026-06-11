@@ -1,43 +1,22 @@
 import Link from "next/link";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { getPageHtml } from "@/lib/wordpress";
+import { SiteNav } from "@/components/site/SiteNav";
+import { Footer } from "@/components/site/Footer";
 import { TradesGrid } from "@/components/site/TradesGrid";
 import { LocalitiesCarousel } from "@/components/site/LocalitiesCarousel";
 import { MobileAppPromo } from "@/components/site/MobileAppPromo";
 import { BlogCarousel } from "@/components/site/BlogCarousel";
 import { SearchFilters } from "@/components/site/SearchFilters";
+import { WpContent } from "@/components/site/WpContent";
 import { INDEX_TRADES } from "@/lib/trades";
 import { Wrench, Search, Star } from "lucide-react";
 
-export default async function HomePage() {
-  // Optional editable content block, managed in WordPress (Page slug "homepage-continut").
-  const homeContent = await getPageHtml("homepage-continut");
+export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Nav */}
-      <nav className="border-b border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-950/80 backdrop-blur sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <span className="text-xl font-bold text-blue-600">HandyFlow</span>
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
-            <Link
-              href="/auth/login"
-              className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-            >
-              Autentificare
-            </Link>
-            <Link
-              href="/auth/register"
-              className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors"
-            >
-              Înregistrare gratuită
-            </Link>
-          </div>
-        </div>
-      </nav>
+      <SiteNav />
 
       {/* Hero — intent selector */}
-      <section className="flex-1 flex flex-col items-center justify-center px-4 py-20 text-center">
+      <section className="px-4 pt-20 pb-16 text-center">
         <div className="max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full px-4 py-1.5 text-sm font-medium mb-6">
             <Star className="h-4 w-4" /> Platforma #1 pentru meseriași din România
@@ -51,7 +30,6 @@ export default async function HomePage() {
             construiești-ți reputația online. Prima lună gratuită, fără card de credit.
           </p>
 
-          {/* Intent cards */}
           <div className="grid sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
             <Link
               href="/auth/register?role=professional"
@@ -77,28 +55,21 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Filter system */}
-      <section className="px-4 -mt-8 pb-10">
+      {/* Filter system (right after hero) */}
+      <section className="px-4 pb-12">
         <div className="max-w-5xl mx-auto">
           <SearchFilters allTrades={INDEX_TRADES} />
         </div>
       </section>
 
-      {/* All trades grid */}
+      {/* All trades carousel */}
       <TradesGrid />
 
       {/* Localities carousel (renders only when there are populated localities) */}
       <LocalitiesCarousel />
 
-      {/* Editable content from WordPress (optional) */}
-      {homeContent && (
-        <section className="py-16 px-4 bg-white dark:bg-gray-950">
-          <div
-            className="max-w-3xl mx-auto prose prose-lg dark:prose-invert prose-headings:font-bold prose-a:text-blue-600 prose-img:rounded-xl"
-            dangerouslySetInnerHTML={{ __html: homeContent }}
-          />
-        </section>
-      )}
+      {/* Editable content from WordPress (Page slug "homepage-continut") */}
+      <WpContent slug="homepage-continut" />
 
       {/* Pricing teaser */}
       <section className="py-20 px-4">
@@ -129,35 +100,7 @@ export default async function HomePage() {
       {/* Blog carousel (last) */}
       <BlogCarousel />
 
-      <footer className="border-t border-gray-200 dark:border-gray-800 py-8 px-4 text-center text-sm text-gray-500 dark:text-gray-400">
-        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 mb-3">
-          <Link href="/meseriasi" className="hover:text-blue-600 transition-colors">Meseriași</Link>
-          <span>·</span>
-          <Link href="/locatii-meseriasi" className="hover:text-blue-600 transition-colors">Localități</Link>
-          <span>·</span>
-          <Link href="/profesionisti" className="hover:text-blue-600 transition-colors">Pentru profesioniști</Link>
-          <span>·</span>
-          <Link href="/blog" className="hover:text-blue-600 transition-colors">Blog</Link>
-          <span>·</span>
-          <Link href="/contact" className="hover:text-blue-600 transition-colors">Contact</Link>
-          <span>·</span>
-          <Link href="/termeni" className="hover:text-blue-600 transition-colors">Termeni</Link>
-          <span>·</span>
-          <Link href="/confidentialitate" className="hover:text-blue-600 transition-colors">Confidențialitate</Link>
-        </div>
-        © {new Date().getFullYear()} HandyFlow. Toate drepturile rezervate.
-        <div className="mt-2">
-          O platformă marca{" "}
-          <a
-            href="https://seo2agency.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-colors"
-          >
-            O2 Digital
-          </a>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

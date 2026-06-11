@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { SiteNav } from "@/components/site/SiteNav";
+import { Footer } from "@/components/site/Footer";
 import { SearchFilters } from "@/components/site/SearchFilters";
 import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/components/site/ProfileCard";
 import { INDEX_TRADES, locationSlug } from "@/lib/trades";
@@ -115,6 +116,7 @@ export default async function CautaPage({ searchParams }: Props) {
           </div>
         )}
       </div>
+      <Footer />
     </div>
   );
 }

@@ -1,6 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteNav } from "@/components/site/SiteNav";
+import { Footer } from "@/components/site/Footer";
+import { SearchFilters } from "@/components/site/SearchFilters";
+import { WpContent } from "@/components/site/WpContent";
 import { INDEX_TRADES } from "@/lib/trades";
 import { Wrench, ChevronRight } from "lucide-react";
 
@@ -15,6 +18,12 @@ export default function MeseriasiIndexPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
       <SiteNav />
+
+      <section className="px-4 pt-8">
+        <div className="max-w-5xl mx-auto">
+          <SearchFilters allTrades={INDEX_TRADES} />
+        </div>
+      </section>
 
       <div className="max-w-6xl mx-auto px-4 py-10">
         <header className="text-center mb-10">
@@ -46,6 +55,9 @@ export default function MeseriasiIndexPage() {
           ))}
         </div>
       </div>
+
+      <WpContent slug="meseriasi" />
+      <Footer />
     </div>
   );
 }

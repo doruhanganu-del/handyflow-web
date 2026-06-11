@@ -2,12 +2,13 @@ import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { SiteNav } from "@/components/site/SiteNav";
+import { Footer } from "@/components/site/Footer";
 import { Badge } from "@/components/ui/Badge";
 import { ReviewForm } from "@/components/site/ReviewForm";
 import { ProfileActions } from "@/components/site/ProfileActions";
 import { tradeLabel, locationSlug, locationLabel } from "@/lib/trades";
-import { MapPin, Phone, Globe, ChevronLeft, Star, Award, Paperclip, Briefcase, Users } from "lucide-react";
+import { MapPin, Phone, Globe, Star, Award, Paperclip, Briefcase, Users } from "lucide-react";
 import type { Metadata } from "next";
 
 interface Props {
@@ -150,15 +151,7 @@ export default async function ProfilePublicPage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
-      <nav className="border-b border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-950/80 backdrop-blur sticky top-0 z-50">
-        <div className="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Link href={`/meseriasi/${tradeSlug}`} className="flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 min-h-[44px]">
-            <ChevronLeft className="h-4 w-4" /> {tradeLabel(tradeSlug)}
-          </Link>
-          <Link href="/" className="text-lg font-bold text-blue-600">HandyFlow</Link>
-          <ThemeToggle />
-        </div>
-      </nav>
+      <SiteNav />
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
@@ -373,6 +366,7 @@ export default async function ProfilePublicPage({ params }: Props) {
           </p>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

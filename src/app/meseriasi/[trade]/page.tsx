@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { SiteNav } from "@/components/site/SiteNav";
+import { Footer } from "@/components/site/Footer";
 import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/components/site/ProfileCard";
 import { isValidTradeSlug, tradeLabel, locationSlug, locationLabel } from "@/lib/trades";
 import { getPageHtml } from "@/lib/wordpress";
@@ -115,6 +116,7 @@ export default async function TradePage({ params }: Props) {
           </div>
         )}
       </div>
+      <Footer />
     </div>
   );
 }
