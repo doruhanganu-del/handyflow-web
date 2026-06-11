@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { getPageHtml } from "@/lib/wordpress";
 import { Wrench, Search, CheckCircle, Star, Users, FileText } from "lucide-react";
 
-export default function HomePage() {
+export default async function HomePage() {
+  // Optional editable content block, managed in WordPress (Page slug "homepage-continut").
+  const homeContent = await getPageHtml("homepage-continut");
   return (
     <div className="min-h-screen flex flex-col">
       {/* Nav */}
@@ -92,6 +95,16 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Editable content from WordPress (optional) */}
+      {homeContent && (
+        <section className="py-16 px-4 bg-white dark:bg-gray-950">
+          <div
+            className="max-w-3xl mx-auto prose prose-lg dark:prose-invert prose-headings:font-bold prose-a:text-blue-600 prose-img:rounded-xl"
+            dangerouslySetInnerHTML={{ __html: homeContent }}
+          />
+        </section>
+      )}
 
       {/* Pricing teaser */}
       <section className="py-20 px-4">

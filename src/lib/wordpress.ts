@@ -238,3 +238,19 @@ export async function getPageBySlug(slug: string): Promise<WPPage | null> {
   const { data } = await wpFetch<WPPage[]>("/pages", { slug });
   return data.length ? data[0] : null;
 }
+
+/**
+ * Rendered HTML of a WordPress Page by slug — for editable content blocks
+ * embedded into otherwise code-driven pages (homepage, per-trade listings).
+ * Returns null if the page doesn't exist or WordPress is unreachable, so the
+ * caller can simply omit the section. Cached/revalidated via ISR like all
+ * WordPress reads here, so edits in wp-admin appear within ~5 minutes.
+ */
+export async function getPageHtml(slug: string): Promise<string | null> {
+  try {
+    const page = await getPageBySlug(slug);
+    return page?.content?.rendered?.trim() || null;
+  } catch {
+    return null;
+  }
+}

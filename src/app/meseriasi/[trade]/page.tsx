@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { SiteNav } from "@/components/site/SiteNav";
 import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/components/site/ProfileCard";
 import { isValidTradeSlug, tradeLabel, locationSlug, locationLabel } from "@/lib/trades";
+import { getPageHtml } from "@/lib/wordpress";
 import { MapPin } from "lucide-react";
 
 interface Props {
@@ -41,6 +42,8 @@ export default async function TradePage({ params }: Props) {
 
   const label = tradeLabel(trade);
   const profiles = await fetchTradeProfiles(trade);
+  // Optional per-trade editable content, managed in WordPress (Page slug "meseriasi-<trade>").
+  const intro = await getPageHtml(`meseriasi-${trade}`);
 
   // Distinct locations among these professionals, for sub-page links.
   const locations = new Map<string, string>();
@@ -70,6 +73,13 @@ export default async function TradePage({ params }: Props) {
               : "Încă nu avem specialiști listați pentru această meserie."}
           </p>
         </header>
+
+        {intro && (
+          <div
+            className="prose dark:prose-invert max-w-none prose-a:text-blue-600 mb-8"
+            dangerouslySetInnerHTML={{ __html: intro }}
+          />
+        )}
 
         {locations.size > 0 && (
           <div className="mb-8">
