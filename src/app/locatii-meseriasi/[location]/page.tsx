@@ -40,12 +40,18 @@ async function fetchPros(location: string): Promise<DirectoryProfile[]> {
   return profiles.filter((p) => locationSlug(p.county, p.city) === location);
 }
 
+/** Resolve a display name/county from the localities DB, falling back to a matched profile. */
+function resolveName(loc: Locality | null, pros: DirectoryProfile[]) {
+  const name = loc?.name ?? pros[0]?.city ?? "";
+  const county = loc?.county ?? pros[0]?.county ?? "";
+  return { name, county, where: county ? `${name}, ${county}` : name };
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { location } = await params;
-  const loc = await getLocality(location);
-  if (!loc) return { title: "Localitate — HandyFlow" };
-  const pros = await fetchPros(location);
-  const where = `${loc.name}, ${loc.county}`;
+  const [loc, pros] = await Promise.all([getLocality(location), fetchPros(location)]);
+  if (!loc && pros.length === 0) return { title: "Localitate — HandyFlow" };
+  const { where } = resolveName(loc, pros);
   return {
     title: `Meseriași în ${where} | HandyFlow`,
     description: `Găsește meseriași și specialiști verificați în ${where}. Vezi profiluri, recenzii și contactează direct pe HandyFlow.`,
@@ -57,11 +63,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function LocalityPage({ params }: Props) {
   const { location } = await params;
-  const loc = await getLocality(location);
-  if (!loc) notFound();
+  const [loc, pros] = await Promise.all([getLocality(location), fetchPros(location)]);
 
-  const pros = await fetchPros(location);
-  const where = `${loc.name}, ${loc.county}`;
+  // 404 only if it is neither a known locality nor has any matching pros.
+  if (!loc && pros.length === 0) notFound();
+
+  const { name, where } = resolveName(loc, pros);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -71,12 +78,12 @@ export default async function LocalityPage({ params }: Props) {
         <nav className="text-sm text-gray-500 dark:text-gray-400 mb-4">
           <Link href="/locatii-meseriasi" className="hover:text-blue-600">Localități</Link>
           <span className="mx-2">/</span>
-          <span className="text-gray-700 dark:text-gray-300">{loc.name}</span>
+          <span className="text-gray-700 dark:text-gray-300">{name}</span>
         </nav>
 
         <header className="mb-8">
           <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
-            <MapPin className="h-7 w-7 text-blue-600" /> Meseriași în {loc.name}
+            <MapPin className="h-7 w-7 text-blue-600" /> Meseriași în {name}
           </h1>
           <p className="text-gray-500 dark:text-gray-400">
             {pros.length > 0
@@ -87,7 +94,7 @@ export default async function LocalityPage({ params }: Props) {
 
         {pros.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 p-10 text-center text-gray-500 dark:text-gray-400">
-            <p className="mb-4">Fii primul specialist din {loc.name} pe HandyFlow.</p>
+            <p className="mb-4">Fii primul specialist din {name} pe HandyFlow.</p>
             <Link
               href="/auth/register?role=professional"
               className="inline-flex items-center justify-center min-h-[44px] px-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-colors"
