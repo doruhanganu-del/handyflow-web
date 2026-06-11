@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { getPageHtml } from "@/lib/wordpress";
-import { Wrench, Search, CheckCircle, Star, Users, FileText } from "lucide-react";
+import { TradesGrid } from "@/components/site/TradesGrid";
+import { LocalitiesCarousel } from "@/components/site/LocalitiesCarousel";
+import { MobileAppPromo } from "@/components/site/MobileAppPromo";
+import { BlogCarousel } from "@/components/site/BlogCarousel";
+import { Wrench, Search, Star } from "lucide-react";
 
 export default async function HomePage() {
   // Optional editable content block, managed in WordPress (Page slug "homepage-continut").
@@ -71,30 +75,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Features */}
-      <section className="bg-gray-50 dark:bg-gray-900 py-20 px-4">
-        <div className="max-w-5xl mx-auto">
-          <h2 className="text-3xl font-bold text-center mb-12 text-gray-900 dark:text-white">
-            Tot ce ai nevoie pentru a lucra profesional
-          </h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              { icon: FileText, title: "Oferte PDF instant", desc: "Generează oferte profesionale cu logo-ul tău, direct în browser, în câteva secunde." },
-              { icon: Users, title: "Gestionare clienți", desc: "Baza ta de clienți — persoane fizice și juridice (cu CUI), organizată și mereu la îndemână." },
-              { icon: CheckCircle, title: "Tracker proiecte", desc: "Urmărești fiecare proiect de la Lead la Finalizat, cu timer follow-up și calendar." },
-              { icon: Star, title: "Profil public", desc: "Fii găsit de clienți noi prin directorul HandyFlow. Tu controlezi ce informații sunt vizibile." },
-              { icon: Wrench, title: "Prețar personalizat", desc: "Pornești cu un prețar pre-completat pentru meseria ta. Modifici oricând." },
-              { icon: Search, title: "Integrare WhatsApp", desc: "Trimite oferte și confirmări de programare direct pe WhatsApp, cu un singur click." },
-            ].map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700">
-                <Icon className="h-8 w-8 text-blue-600 mb-4" />
-                <h3 className="font-bold text-gray-900 dark:text-white mb-2">{title}</h3>
-                <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">{desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* TODO Phase 2: filter system (Meserii + Localități + Recenzii) goes here */}
+
+      {/* All trades grid */}
+      <TradesGrid />
+
+      {/* Localities carousel (renders only when there are populated localities) */}
+      <LocalitiesCarousel />
 
       {/* Editable content from WordPress (optional) */}
       {homeContent && (
@@ -128,6 +115,12 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Mobile app promo (penultimate) */}
+      <MobileAppPromo />
+
+      {/* Blog carousel (last) */}
+      <BlogCarousel />
 
       <footer className="border-t border-gray-200 dark:border-gray-800 py-8 px-4 text-center text-sm text-gray-500 dark:text-gray-400">
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 mb-3">
