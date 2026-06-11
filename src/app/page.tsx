@@ -5,6 +5,8 @@ import { TradesGrid } from "@/components/site/TradesGrid";
 import { LocalitiesCarousel } from "@/components/site/LocalitiesCarousel";
 import { MobileAppPromo } from "@/components/site/MobileAppPromo";
 import { BlogCarousel } from "@/components/site/BlogCarousel";
+import { SearchFilters } from "@/components/site/SearchFilters";
+import { INDEX_TRADES } from "@/lib/trades";
 import { Wrench, Search, Star } from "lucide-react";
 
 export default async function HomePage() {
@@ -75,7 +77,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* TODO Phase 2: filter system (Meserii + Localități + Recenzii) goes here */}
+      {/* Filter system */}
+      <section className="px-4 -mt-8 pb-10">
+        <div className="max-w-5xl mx-auto">
+          <SearchFilters allTrades={INDEX_TRADES} />
+        </div>
+      </section>
 
       {/* All trades grid */}
       <TradesGrid />
