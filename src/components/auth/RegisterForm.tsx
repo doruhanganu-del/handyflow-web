@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -115,6 +116,18 @@ export function RegisterForm() {
       <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
         Prin înregistrare ești de acord cu{" "}
         <a href="/termeni" className="text-blue-600 hover:underline">Termenii și Condițiile</a>.
+      </p>
+
+      <p className="text-sm text-center text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-gray-700 pt-4">
+        {isProfessional ? (
+          <>Cauți un meșter?{" "}
+            <Link href="/auth/register?role=client" className="text-blue-600 hover:underline font-medium">Creează cont de client</Link>
+          </>
+        ) : (
+          <>Ești meșter?{" "}
+            <Link href="/auth/register?role=professional" className="text-blue-600 hover:underline font-medium">Creează cont de profesionist</Link>
+          </>
+        )}
       </p>
     </form>
   );

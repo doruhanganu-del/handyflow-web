@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { OnboardingForm } from "@/components/auth/OnboardingForm";
+import { ClientOnboardingForm } from "@/components/auth/ClientOnboardingForm";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -19,7 +20,22 @@ export default async function OnboardingPage() {
     .eq("user_id", user.id)
     .single();
 
-  if (meta?.onboarding_completed) redirect("/dashboard");
+  const role = meta?.role ?? "professional";
+
+  if (meta?.onboarding_completed) redirect(role === "client" ? "/mesaje" : "/dashboard");
+
+  // Clients get a minimal form, prefilled with the name from registration.
+  let initialName = "";
+  if (role === "client") {
+    const { data: prof } = await supabase
+      .from("web_profiles")
+      .select("display_name")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    initialName = (prof as { display_name?: string } | null)?.display_name ?? "";
+  }
+
+  const isClient = role === "client";
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-gray-50 dark:bg-gray-950">
@@ -27,14 +43,18 @@ export default async function OnboardingPage() {
         <div className="text-center mb-8">
           <span className="text-2xl font-bold text-blue-600">HandyFlow</span>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white mt-4 mb-2">
-            Bun venit! Hai să-ți configurăm contul.
+            {isClient ? "Bun venit! Hai să-ți finalizăm contul." : "Bun venit! Hai să-ți configurăm contul."}
           </h1>
           <p className="text-gray-500 dark:text-gray-400 text-sm">
-            Durează mai puțin de 2 minute.
+            {isClient ? "Durează câteva secunde." : "Durează mai puțin de 2 minute."}
           </p>
         </div>
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-8">
-          <OnboardingForm userId={user.id} role={meta?.role ?? "professional"} />
+          {isClient ? (
+            <ClientOnboardingForm userId={user.id} initialName={initialName} />
+          ) : (
+            <OnboardingForm userId={user.id} role={role} />
+          )}
         </div>
       </div>
     </div>
