@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteNav } from "@/components/site/SiteNav";
-import { Footer } from "@/components/site/Footer";
+import { SiteFooter } from "@/components/site/SiteFooter";
 import { SearchFilters } from "@/components/site/SearchFilters";
 import { WpContent } from "@/components/site/WpContent";
 import { INDEX_TRADES } from "@/lib/trades";
@@ -57,7 +57,7 @@ export default function MeseriasiIndexPage() {
       </div>
 
       <WpContent slug="meseriasi" />
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }

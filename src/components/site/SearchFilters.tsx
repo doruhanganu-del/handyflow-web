@@ -2,33 +2,23 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Search, X, Star, MapPin, Loader2, ChevronDown, Briefcase } from "lucide-react";
+import { Search, X, MapPin, Loader2, ChevronDown, Briefcase } from "lucide-react";
 
 interface TradeOpt { slug: string; label: string; }
 interface LocOpt { slug: string; name: string; county: string; }
-
-const RATINGS = [
-  { value: 0, label: "Oricare" },
-  { value: 3, label: "3" },
-  { value: 4, label: "4" },
-  { value: 4.5, label: "4.5" },
-];
 
 export function SearchFilters({
   allTrades,
   initialTrades = [],
   initialLocalities = [],
-  initialRating = 0,
 }: {
   allTrades: TradeOpt[];
   initialTrades?: string[];
   initialLocalities?: LocOpt[];
-  initialRating?: number;
 }) {
   const router = useRouter();
   const [trades, setTrades] = useState<string[]>(initialTrades);
   const [locs, setLocs] = useState<LocOpt[]>(initialLocalities);
-  const [rating, setRating] = useState<number>(initialRating);
   const [tradesOpen, setTradesOpen] = useState(false);
   const tradesRef = useRef<HTMLDivElement>(null);
 
@@ -83,7 +73,6 @@ export function SearchFilters({
     const params = new URLSearchParams();
     if (trades.length) params.set("meserii", trades.join(","));
     if (locs.length) params.set("localitati", locs.map((l) => l.slug).join(","));
-    if (rating > 0) params.set("rating", String(rating));
     router.push(`/cauta?${params.toString()}`);
   }
 
@@ -159,32 +148,6 @@ export function SearchFilters({
               ))}
             </div>
           )}
-        </div>
-
-        {/* Recenzii */}
-        <div className="flex items-center gap-3 px-4 py-2.5">
-          <Star className="h-5 w-5 text-blue-600 flex-shrink-0" />
-          <span>
-            <span className="block text-[11px] font-semibold uppercase tracking-wide text-gray-400">Recenzii</span>
-            <span className="flex gap-1 mt-0.5">
-              {RATINGS.map((r) => (
-                <button
-                  key={r.value}
-                  type="button"
-                  onClick={() => setRating(r.value)}
-                  className={`inline-flex items-center gap-0.5 px-2 py-1 rounded-lg text-xs font-medium border transition-colors ${
-                    rating === r.value
-                      ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
-                      : "border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:border-blue-300"
-                  }`}
-                >
-                  {r.value > 0 && <Star className="h-3 w-3 fill-current" />}
-                  {r.label}
-                  {r.value > 0 && "+"}
-                </button>
-              ))}
-            </span>
-          </span>
         </div>
 
         {/* Caută */}

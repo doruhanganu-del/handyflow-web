@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { SiteNav } from "@/components/site/SiteNav";
-import { Footer } from "@/components/site/Footer";
+import { SiteFooter } from "@/components/site/SiteFooter";
 import { Badge } from "@/components/ui/Badge";
 import { getPosts, getCategories } from "@/lib/wordpress";
 import { CalendarDays, ArrowRight } from "lucide-react";
@@ -165,7 +165,7 @@ export default async function BlogIndexPage({
           </div>
         )}
       </div>
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }

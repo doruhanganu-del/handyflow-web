@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteNav } from "@/components/site/SiteNav";
-import { Footer } from "@/components/site/Footer";
+import { SiteFooter } from "@/components/site/SiteFooter";
 import { SearchFilters } from "@/components/site/SearchFilters";
 import { WpContent } from "@/components/site/WpContent";
 import { getPopulatedLocalities } from "@/lib/locations";
@@ -81,7 +81,7 @@ export default async function LocatiiIndexPage() {
       </div>
 
       <WpContent slug="locatii-meseriasi" />
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }

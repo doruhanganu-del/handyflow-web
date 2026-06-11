@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SiteNav } from "@/components/site/SiteNav";
-import { Footer } from "@/components/site/Footer";
+import { SiteFooter } from "@/components/site/SiteFooter";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Mail, MessageCircle } from "lucide-react";
 
@@ -52,7 +52,7 @@ export default function ContactPage() {
           </div>
         </div>
       </div>
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }

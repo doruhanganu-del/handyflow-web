@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { SiteNav } from "@/components/site/SiteNav";
-import { Footer } from "@/components/site/Footer";
+import { SiteFooter } from "@/components/site/SiteFooter";
 import { SearchFilters } from "@/components/site/SearchFilters";
 import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/components/site/ProfileCard";
 import { INDEX_TRADES, locationSlug } from "@/lib/trades";
 import { SearchX } from "lucide-react";
 
 interface Props {
-  searchParams: Promise<{ meserii?: string; localitati?: string; rating?: string }>;
+  searchParams: Promise<{ meserii?: string; localitati?: string }>;
 }
 
 interface LocOpt { slug: string; name: string; county: string; }
-type ProWithUser = DirectoryProfile & { user_id: string };
 
 export const metadata: Metadata = {
   title: "Caută meseriași | HandyFlow",
-  description: "Filtrează meseriași după meserie, localitate și recenzii pe HandyFlow.",
+  description: "Filtrează meseriași după meserie și localitate pe HandyFlow.",
   robots: { index: false, follow: true }, // search results are not indexable
 };
 
@@ -24,11 +23,10 @@ export default async function CautaPage({ searchParams }: Props) {
   const sp = await searchParams;
   const tradeSlugs = sp.meserii ? sp.meserii.split(",").filter(Boolean) : [];
   const locSlugs = sp.localitati ? sp.localitati.split(",").filter(Boolean) : [];
-  const minRating = sp.rating ? Number(sp.rating) : 0;
 
   const supabase = await createClient();
 
-  // Resolve selected localities (for the filter chips + count).
+  // Resolve selected localities (for the filter chips).
   let initialLocalities: LocOpt[] = [];
   if (locSlugs.length) {
     const { data } = await supabase
@@ -41,14 +39,14 @@ export default async function CautaPage({ searchParams }: Props) {
   // Candidate professionals.
   let query = supabase
     .from("web_profiles")
-    .select(`${PROFILE_CARD_COLUMNS}, user_id`)
+    .select(PROFILE_CARD_COLUMNS)
     .eq("is_trade_public", true)
     .neq("slug", null)
     .neq("display_name", "")
     .limit(1000);
   if (tradeSlugs.length) query = query.in("trade", tradeSlugs);
   const { data } = await query;
-  let pros = (data ?? []) as unknown as ProWithUser[];
+  let pros = (data ?? []) as unknown as DirectoryProfile[];
 
   // Locality filter (slugified county-city).
   if (locSlugs.length) {
@@ -56,27 +54,7 @@ export default async function CautaPage({ searchParams }: Props) {
     pros = pros.filter((p) => set.has(locationSlug(p.county, p.city) ?? ""));
   }
 
-  // Minimum-rating filter (only Pro pros have publicly visible/approved reviews).
-  if (minRating > 0 && pros.length) {
-    const ids = pros.map((p) => p.user_id);
-    const { data: revs } = await supabase
-      .from("reviews")
-      .select("professional_user_id, rating")
-      .in("professional_user_id", ids);
-    const agg = new Map<string, { sum: number; n: number }>();
-    for (const r of (revs ?? []) as { professional_user_id: string; rating: number }[]) {
-      const a = agg.get(r.professional_user_id) ?? { sum: 0, n: 0 };
-      a.sum += r.rating;
-      a.n += 1;
-      agg.set(r.professional_user_id, a);
-    }
-    pros = pros.filter((p) => {
-      const a = agg.get(p.user_id);
-      return a && a.n > 0 && a.sum / a.n >= minRating;
-    });
-  }
-
-  const hasFilters = tradeSlugs.length > 0 || locSlugs.length > 0 || minRating > 0;
+  const hasFilters = tradeSlugs.length > 0 || locSlugs.length > 0;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -92,7 +70,6 @@ export default async function CautaPage({ searchParams }: Props) {
             allTrades={INDEX_TRADES}
             initialTrades={tradeSlugs}
             initialLocalities={initialLocalities}
-            initialRating={minRating}
           />
         </div>
 
@@ -116,7 +93,8 @@ export default async function CautaPage({ searchParams }: Props) {
           </div>
         )}
       </div>
-      <Footer />
+
+      <SiteFooter />
     </div>
   );
 }

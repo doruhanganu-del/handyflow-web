@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { SiteNav } from "@/components/site/SiteNav";
-import { Footer } from "@/components/site/Footer";
+import { SiteFooter } from "@/components/site/SiteFooter";
 import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/components/site/ProfileCard";
 import { locationSlug } from "@/lib/trades";
 import { MapPin } from "lucide-react";
@@ -111,7 +111,7 @@ export default async function LocalityPage({ params }: Props) {
           </div>
         )}
       </div>
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }

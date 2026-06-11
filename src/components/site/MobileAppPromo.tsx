@@ -14,10 +14,10 @@ const FEATURES = [
 /** Mobile-app download promo (penultimate homepage section). */
 export function MobileAppPromo() {
   return (
-    <section className="py-20 px-4 bg-gradient-to-br from-blue-600 to-blue-800 text-white">
+    <section className="py-20 px-4 bg-gradient-to-br from-gray-950 via-blue-950 to-gray-900 text-white border-y-4 border-blue-500">
       <div className="max-w-6xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 bg-white/15 rounded-full px-4 py-1.5 text-sm font-medium mb-5">
+          <div className="inline-flex items-center gap-2 bg-blue-500/20 ring-1 ring-blue-400/40 text-blue-200 rounded-full px-4 py-1.5 text-sm font-medium mb-5">
             <Smartphone className="h-4 w-4" /> Aplicația mobilă HandyFlow
           </div>
           <h2 className="text-3xl sm:text-4xl font-bold mb-4">

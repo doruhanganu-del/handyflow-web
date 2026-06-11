@@ -68,9 +68,6 @@ export default function HomePage() {
       {/* Localities carousel (renders only when there are populated localities) */}
       <LocalitiesCarousel />
 
-      {/* Editable content from WordPress (Page slug "homepage-continut") */}
-      <WpContent slug="homepage-continut" />
-
       {/* Pricing teaser */}
       <section className="py-20 px-4">
         <div className="max-w-3xl mx-auto text-center">
@@ -94,8 +91,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Mobile app promo (penultimate) */}
+      {/* Mobile app promo */}
       <MobileAppPromo />
+
+      {/* Editable content from WordPress (Page slug "homepage-continut") */}
+      <WpContent slug="homepage-continut" />
 
       {/* Blog carousel (last) */}
       <BlogCarousel />

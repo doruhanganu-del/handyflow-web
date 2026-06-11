@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { SiteNav } from "@/components/site/SiteNav";
-import { Footer } from "@/components/site/Footer";
+import { SiteFooter } from "@/components/site/SiteFooter";
 import { Badge } from "@/components/ui/Badge";
 import { ReviewForm } from "@/components/site/ReviewForm";
 import { ProfileActions } from "@/components/site/ProfileActions";
@@ -366,7 +366,7 @@ export default async function ProfilePublicPage({ params }: Props) {
           </p>
         </div>
       </div>
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }
