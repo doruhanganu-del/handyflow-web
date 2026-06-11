@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
-import { computeEntitlement } from "@/lib/entitlement";
+import { computeEntitlement, mobilePremium, type MobileProfile } from "@/lib/entitlement";
 
 // Private area — never index the authenticated dashboard.
 export const metadata: Metadata = {
@@ -33,15 +33,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
       .single(),
     supabase
       .from("profiles")
-      .select("is_premium")
+      .select("is_premium, subscription_type, trial_start_date")
       .eq("id", user.id)
       .maybeSingle(),
   ]);
 
-  // Unified membership: Premium on site == PRO in app (either channel unlocks).
+  // Unified membership: mobile (pro/trial/testing) OR web unlocks everywhere.
   const entitlement = computeEntitlement({
     webIsPro: meta?.is_pro,
-    appIsPremium: (mobileProfile as { is_premium?: boolean } | null)?.is_premium,
+    appIsPremium: mobilePremium(mobileProfile as MobileProfile | null),
     isLifetimeTester: meta?.is_lifetime_tester,
     trialEndsAt: meta?.trial_ends_at,
   });

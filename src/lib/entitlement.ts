@@ -1,26 +1,43 @@
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Unified paid-membership entitlement.
+ * Unified paid-membership entitlement (mobile app + web directory share it).
  *
- * HandyFlow sells a SINGLE paid membership that unlocks "Premium" on the web
- * directory AND "PRO" in the mobile app. The two platforms historically stored
- * state in different tables:
- *   - web:    `user_meta.is_pro`        (set by the Stripe webhook)
- *   - mobile: `profiles.is_premium`     (set by the mobile purchase flow)
- *
- * We treat the entitlement as the UNION of both, so a purchase made through
- * either channel grants access everywhere. Web purchases additionally mirror
- * into `profiles.is_premium` (see the Stripe webhook) so the mobile app unlocks
- * without any code change on its side.
+ * Mobile membership lives in `public.profiles`:
+ *   - pro     -> is_premium = true (paid monthly, unlimited)
+ *   - trial   -> subscription_type = 'trial', unlimited for 30 days from trial_start_date
+ *   - testing -> subscription_type = 'testing' (free for life)
+ * Web membership lives in `user_meta` (is_pro / is_lifetime_tester / trial_ends_at),
+ * set by the Stripe/RevenueCat webhook. The entitlement is the UNION of both, so a
+ * subscription bought through EITHER channel unlocks everywhere.
  */
 export interface Entitlement {
-  /** True if the user has an active paid membership (or trial) through any channel. */
+  /** True if the user has unlimited access through any channel (mobile or web). */
   isPremium: boolean;
   webIsPro: boolean;
   appIsPremium: boolean;
   isLifetimeTester: boolean;
   trialActive: boolean;
+}
+
+const MOBILE_TRIAL_DAYS = 30;
+
+export interface MobileProfile {
+  is_premium?: boolean | null;
+  subscription_type?: string | null;
+  trial_start_date?: string | null;
+}
+
+/** Resolve the mobile app's membership from a `profiles` row (pro / testing / active trial). */
+export function mobilePremium(p: MobileProfile | null | undefined): boolean {
+  if (!p) return false;
+  if (p.is_premium === true) return true;
+  if (p.subscription_type === "testing") return true;
+  if (p.subscription_type === "trial" && p.trial_start_date) {
+    const end = new Date(p.trial_start_date).getTime() + MOBILE_TRIAL_DAYS * 86_400_000;
+    return end > Date.now();
+  }
+  return false;
 }
 
 export function computeEntitlement(input: {
@@ -56,14 +73,14 @@ export async function getEntitlement(userId: string): Promise<Entitlement> {
       .maybeSingle(),
     supabase
       .from("profiles")
-      .select("is_premium")
+      .select("is_premium, subscription_type, trial_start_date")
       .eq("id", userId)
       .maybeSingle(),
   ]);
 
   return computeEntitlement({
     webIsPro: meta?.is_pro,
-    appIsPremium: (profile as { is_premium?: boolean } | null)?.is_premium,
+    appIsPremium: mobilePremium(profile as MobileProfile | null),
     isLifetimeTester: meta?.is_lifetime_tester,
     trialEndsAt: meta?.trial_ends_at,
   });
