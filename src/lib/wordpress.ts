@@ -247,10 +247,36 @@ export async function getPageBySlug(slug: string): Promise<WPPage | null> {
  * caller can simply omit the section. Cached/revalidated via ISR like all
  * WordPress reads here, so edits in wp-admin appear within ~5 minutes.
  */
+/**
+ * Normalize WordPress asset URLs (images, etc.) to the CMS host. Headless WP
+ * often emits root-relative (`/wp-content/...`) or front-end-domain URLs that
+ * 404 on the Next.js site; rewrite them to the actual WordPress origin so images
+ * load. Absolute CMS URLs are left untouched.
+ */
+function rewriteWpAssetUrls(html: string): string {
+  if (!API_URL) return html;
+  let cmsOrigin: string;
+  try {
+    cmsOrigin = new URL(API_URL).origin;
+  } catch {
+    return html;
+  }
+  let out = html;
+  const siteOrigin = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, "");
+  if (siteOrigin && siteOrigin !== cmsOrigin) {
+    out = out.split(`${siteOrigin}/wp-content`).join(`${cmsOrigin}/wp-content`);
+    out = out.split(`${siteOrigin}/wp-includes`).join(`${cmsOrigin}/wp-includes`);
+  }
+  // Root-relative refs (covers src and each srcset entry).
+  out = out.replace(/(["'\s])\/wp-(content|includes)/g, `$1${cmsOrigin}/wp-$2`);
+  return out;
+}
+
 export async function getPageHtml(slug: string): Promise<string | null> {
   try {
     const page = await getPageBySlug(slug);
-    return page?.content?.rendered?.trim() || null;
+    const html = page?.content?.rendered?.trim();
+    return html ? rewriteWpAssetUrls(html) : null;
   } catch {
     return null;
   }

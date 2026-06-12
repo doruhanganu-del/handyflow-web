@@ -112,16 +112,16 @@ export default function HomePage() {
       {/* Mobile app promo */}
       <MobileAppPromo />
 
-      {/* Editable content from WordPress (Gutenberg) on the "home" page —
-          same page that holds the ACF content blocks below. */}
-      <WpContent slug="home" />
-
-      {/* Editable content blocks (FAQ, rich text, CTA) — managed in Supabase page_blocks */}
-      <section className="py-12 px-4">
-        <div className="max-w-3xl mx-auto">
-          <PageBlocks path="/" />
-        </div>
-      </section>
+      {/* Unified dark band: WordPress (Gutenberg) content + ACF content blocks
+          share one background. `dark` forces the dark styling regardless of theme. */}
+      <div className="dark bg-gray-950">
+        <WpContent slug="home" />
+        <section className="py-12 px-4">
+          <div className="max-w-3xl mx-auto">
+            <PageBlocks path="/" />
+          </div>
+        </section>
+      </div>
 
       {/* Blog carousel (last) */}
       <BlogCarousel />
