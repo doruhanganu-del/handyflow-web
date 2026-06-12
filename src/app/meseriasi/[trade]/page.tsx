@@ -9,6 +9,7 @@ import { isValidTradeSlug, tradeLabel, locationSlug, locationLabel } from "@/lib
 import { getPageHtml } from "@/lib/wordpress";
 import { JsonLd, breadcrumbSchema, itemListSchema, clampDesc } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
+import { PageBlocks } from "@/components/site/PageBlocks";
 import { MapPin } from "lucide-react";
 
 interface Props {
@@ -129,6 +130,10 @@ export default async function TradePage({ params }: Props) {
             ))}
           </div>
         )}
+
+        <div className="mt-12">
+          <PageBlocks path={`/meseriasi/${trade}`} />
+        </div>
       </div>
       <SiteFooter />
     </div>

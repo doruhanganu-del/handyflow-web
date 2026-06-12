@@ -8,6 +8,7 @@ import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/comp
 import { locationSlug, slugify } from "@/lib/trades";
 import { JsonLd, breadcrumbSchema, itemListSchema, clampDesc, placeLabel } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
+import { PageBlocks } from "@/components/site/PageBlocks";
 import { MapPin } from "lucide-react";
 
 interface Props {
@@ -129,6 +130,10 @@ export default async function LocalityPage({ params }: Props) {
             ))}
           </div>
         )}
+
+        <div className="mt-12">
+          <PageBlocks path={`/locatii-meseriasi/${location}`} />
+        </div>
       </div>
       <SiteFooter />
     </div>

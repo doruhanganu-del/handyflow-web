@@ -7,6 +7,7 @@ import { MobileAppPromo } from "@/components/site/MobileAppPromo";
 import { BlogCarousel } from "@/components/site/BlogCarousel";
 import { SearchFilters } from "@/components/site/SearchFilters";
 import { WpContent } from "@/components/site/WpContent";
+import { PageBlocks } from "@/components/site/PageBlocks";
 import { ProBenefitsModal } from "@/components/site/ProBenefitsModal";
 import { INDEX_TRADES } from "@/lib/trades";
 import { withSeoOverride } from "@/lib/seo-data";
@@ -113,6 +114,13 @@ export default function HomePage() {
 
       {/* Editable content from WordPress (Page slug "homepage-continut") */}
       <WpContent slug="homepage-continut" />
+
+      {/* Editable content blocks (FAQ, rich text, CTA) — managed in Supabase page_blocks */}
+      <section className="py-12 px-4">
+        <div className="max-w-3xl mx-auto">
+          <PageBlocks path="/" />
+        </div>
+      </section>
 
       {/* Blog carousel (last) */}
       <BlogCarousel />
