@@ -14,7 +14,7 @@ import { CheckCircle } from "lucide-react";
 
 const schema = z.object({
   display_name: z.string().min(2, "Minim 2 caractere"),
-  trade: z.string(),
+  trades: z.array(z.string()).min(1, "Alege cel puțin o meserie"),
   city: z.string().min(2, "Introdu orașul"),
   county: z.string().min(2, "Introdu județul"),
   country: z.string().min(1),
@@ -42,7 +42,7 @@ export function OnboardingForm({ userId, role }: Props) {
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
-      trade: "electrician",
+      trades: ["electrician"],
       country: "RO" as string,
       preferred_currency: "RON" as const,
       communication_tone: "dumneavoastra" as const,
@@ -62,7 +62,8 @@ export function OnboardingForm({ userId, role }: Props) {
     const [profileRes, metaRes] = await Promise.all([
       supabase.from("web_profiles").update({
         display_name: data.display_name,
-        trade: data.trade,
+        trade: data.trades[0],
+        trades: data.trades,
         city: data.city,
         county: data.county,
         country: data.country,
@@ -109,10 +110,35 @@ export function OnboardingForm({ userId, role }: Props) {
           <Input label="Nume și prenume" error={errors.display_name?.message} {...register("display_name")} />
           {isProfessional && (
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Meseria</label>
-              <select className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-sm min-h-[44px]" {...register("trade")}>
-                {tradeOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                Meserii <span className="text-gray-400 font-normal">(poți alege mai multe)</span>
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-0.5 max-h-56 overflow-y-auto rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 p-2">
+                {tradeOptions.map((o) => {
+                  const checked = (watch("trades") ?? []).includes(o.value);
+                  return (
+                    <label
+                      key={o.value}
+                      className="flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50 text-sm text-gray-700 dark:text-gray-200"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => {
+                          const cur = watch("trades") ?? [];
+                          const next = cur.includes(o.value)
+                            ? cur.filter((t) => t !== o.value)
+                            : [...cur, o.value];
+                          setValue("trades", next, { shouldValidate: true });
+                        }}
+                        className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      />
+                      {o.label}
+                    </label>
+                  );
+                })}
+              </div>
+              {errors.trades && <p className="text-xs text-red-500">{errors.trades.message}</p>}
             </div>
           )}
           <Input label="Telefon (opțional)" type="tel" placeholder="+40 700 000 000" {...register("phone")} />
