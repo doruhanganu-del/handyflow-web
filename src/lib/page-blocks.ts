@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getPageAcf } from "@/lib/wordpress";
 
-export type BlockType = "faq" | "richtext" | "cta";
+export type BlockType = "faq" | "richtext" | "cta" | "versus";
 
 export interface FaqData {
   title?: string;
@@ -17,23 +17,30 @@ export interface CtaData {
   button_label: string;
   button_href: string;
 }
+export interface VersusData {
+  title?: string;
+  left_header: string;
+  right_header: string;
+  rows: { left: string; right: string }[];
+}
 
 export interface PageBlock {
   id: string;
   path: string;
   position: number;
   type: BlockType;
-  data: FaqData | RichtextData | CtaData;
+  data: FaqData | RichtextData | CtaData | VersusData;
   enabled: boolean;
 }
 
 /**
  * Editable content blocks for a page path, ordered by position.
  *
- * Primary source: WordPress (ACF repeater `blocks` on a Page whose slug follows
- * the `blocks-<path>` convention, e.g. "/" -> "blocks-home"). Falls back to the
- * Supabase `page_blocks` table when WordPress has nothing for that path, so the
- * site keeps working before/independently of the ACF setup.
+ * Primary source: WordPress (a single ACF **Textarea** field `content_blocks`
+ * on a Page whose slug follows `blocks-<path>`, e.g. "/" -> "blocks-home"). The
+ * textarea holds a simple block syntax (see parseBlockSyntax). This works on the
+ * FREE ACF tier — no Repeater/Flexible Content needed.
+ * Falls back to the Supabase `page_blocks` table when WordPress has nothing.
  * Returns [] on any failure so pages never break.
  */
 export async function getPageBlocks(path: string): Promise<PageBlock[]> {
@@ -42,7 +49,7 @@ export async function getPageBlocks(path: string): Promise<PageBlock[]> {
   return getSupabaseBlocks(path);
 }
 
-/* ---------------------------------- WordPress (ACF) --------------------------------- */
+/* ---------------------------------- WordPress (ACF free) --------------------------------- */
 
 /** "/" -> "blocks-home", "/meseriasi/electrician" -> "blocks-meseriasi-electrician". */
 function pathToWpSlug(path: string): string {
@@ -50,59 +57,115 @@ function pathToWpSlug(path: string): string {
   return p === "" ? "blocks-home" : `blocks-${p.replace(/\//g, "-")}`;
 }
 
-function str(v: unknown): string {
-  return typeof v === "string" ? v.trim() : "";
+/** Split a line on its first "|" into [left, right] (both trimmed). */
+function splitPipe(line: string): [string, string] {
+  const i = line.indexOf("|");
+  if (i < 0) return [line.trim(), ""];
+  return [line.slice(0, i).trim(), line.slice(i + 1).trim()];
 }
 
-/** FAQ items from either a nested `faq_items` repeater or a `faq` textarea ("Q | A" per line). */
-function parseFaqItems(row: Record<string, unknown>): { q: string; a: string }[] {
-  const nested = row.faq_items;
-  if (Array.isArray(nested)) {
-    return nested
-      .map((x) => {
-        const o = (x ?? {}) as Record<string, unknown>;
-        return { q: str(o.q), a: str(o.a) };
-      })
-      .filter((x) => x.q && x.a);
+/**
+ * Parse the block syntax from a single textarea. Each block opens with a line
+ * `[type] Optional title`; following lines (until the next `[type]`) are its body.
+ *
+ *   [faq] Întrebări frecvente
+ *   Cât costă? | Listarea e gratuită.
+ *
+ *   [versus] HandyFlow vs alții
+ *   HandyFlow | Alte platforme        <- first row = column headers
+ *   Gratuit de bază | Comision mare
+ *
+ *   [cta] Ești meseriaș?
+ *   text: Listează-te gratuit.
+ *   button: Înscrie-te | /profesionisti
+ *
+ *   [richtext] Despre noi
+ *   <p>HTML aici.</p>
+ */
+function parseBlockSyntax(path: string, text: string): PageBlock[] {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  const out: PageBlock[] = [];
+  let cur: { type: string; title: string; body: string[] } | null = null;
+
+  const flush = () => {
+    if (!cur) return;
+    const block = buildBlock(path, out.length, cur.type, cur.title, cur.body);
+    if (block) out.push(block);
+    cur = null;
+  };
+
+  for (const line of lines) {
+    const m = line.match(/^\s*\[(\w+)\]\s*(.*)$/);
+    if (m) {
+      flush();
+      cur = { type: m[1].toLowerCase(), title: m[2].trim(), body: [] };
+    } else if (cur) {
+      cur.body.push(line);
+    }
   }
-  const text = str(row.faq);
-  if (!text) return [];
-  return text
-    .split(/\r?\n/)
-    .map((line) => {
-      const i = line.indexOf("|");
-      if (i < 0) return null;
-      return { q: line.slice(0, i).trim(), a: line.slice(i + 1).trim() };
-    })
-    .filter((x): x is { q: string; a: string } => !!x && !!x.q && !!x.a);
+  flush();
+  return out;
+}
+
+function buildBlock(
+  path: string,
+  i: number,
+  type: string,
+  rawTitle: string,
+  body: string[]
+): PageBlock | null {
+  const title = rawTitle || undefined;
+  const base = { id: `wp-${i}`, path, position: i, enabled: true };
+  const nonEmpty = body.map((l) => l.trim()).filter(Boolean);
+
+  if (type === "faq") {
+    const items = nonEmpty
+      .map((l) => splitPipe(l))
+      .filter(([q, a]) => q && a)
+      .map(([q, a]) => ({ q, a }));
+    return items.length ? { ...base, type: "faq", data: { title, items } } : null;
+  }
+
+  if (type === "richtext") {
+    const html = body.join("\n").trim();
+    return html ? { ...base, type: "richtext", data: { title, html } } : null;
+  }
+
+  if (type === "cta") {
+    let text: string | undefined;
+    let button_label = "";
+    let button_href = "";
+    for (const l of nonEmpty) {
+      if (/^text:/i.test(l)) text = l.replace(/^text:/i, "").trim() || undefined;
+      else if (/^button:/i.test(l)) {
+        const [label, href] = splitPipe(l.replace(/^button:/i, "").trim());
+        button_label = label;
+        button_href = href;
+      }
+    }
+    return button_label && button_href
+      ? { ...base, type: "cta", data: { title, text, button_label, button_href } }
+      : null;
+  }
+
+  if (type === "versus") {
+    const rows = nonEmpty.map((l) => splitPipe(l));
+    if (rows.length < 2) return null;
+    const [left_header, right_header] = rows[0];
+    const dataRows = rows.slice(1).map(([left, right]) => ({ left, right })).filter((r) => r.left || r.right);
+    return dataRows.length
+      ? { ...base, type: "versus", data: { title, left_header, right_header, rows: dataRows } }
+      : null;
+  }
+
+  return null;
 }
 
 async function getWordpressBlocks(path: string): Promise<PageBlock[]> {
   const acf = await getPageAcf(pathToWpSlug(path));
-  const rows = acf && Array.isArray(acf.blocks) ? (acf.blocks as Record<string, unknown>[]) : [];
-  const out: PageBlock[] = [];
-
-  rows.forEach((row, i) => {
-    const type = str(row.type);
-    const title = str(row.title) || undefined;
-    const base = { id: `wp-${i}`, path, position: i, enabled: true };
-
-    if (type === "faq") {
-      const items = parseFaqItems(row);
-      if (items.length) out.push({ ...base, type: "faq", data: { title, items } });
-    } else if (type === "richtext") {
-      const html = str(row.body);
-      if (html) out.push({ ...base, type: "richtext", data: { title, html } });
-    } else if (type === "cta") {
-      const button_label = str(row.cta_label);
-      const button_href = str(row.cta_href);
-      if (button_label && button_href) {
-        out.push({ ...base, type: "cta", data: { title, text: str(row.body) || undefined, button_label, button_href } });
-      }
-    }
-  });
-
-  return out;
+  const raw = acf?.content_blocks;
+  if (typeof raw !== "string" || !raw.trim()) return [];
+  return parseBlockSyntax(path, raw);
 }
 
 /* ----------------------------------- Supabase ----------------------------------- */

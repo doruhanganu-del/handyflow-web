@@ -1,49 +1,86 @@
-# Blocuri de conținut din WordPress (ACF)
+# Blocuri de conținut din WordPress (ACF Free)
 
-Blocurile editabile (FAQ, text, CTA) pot fi gestionate din WordPress via **ACF**.
-Codul Next.js (`src/lib/page-blocks.ts`) citește câmpurile ACF dintr-o pagină WP și
-le randează prin `<PageBlocks>` — **schema markup (FAQPage JSON-LD) e generată de
-codul nostru**, nu de WordPress (obligatoriu pe un site headless).
+Blocurile editabile (FAQ, text, CTA, tabel comparativ „versus") se gestionează din
+WordPress folosind **un singur câmp ACF de tip Textarea** — deci merge pe **ACF
+gratuit** (fără Repeater/Flexible Content, care sunt PRO).
 
-Dacă WordPress nu are blocuri pentru o pagină, se folosește fallback-ul din tabelul
+Codul Next.js citește textul din câmp, îl interpretează după o sintaxă simplă și
+randează blocurile prin `<PageBlocks>`. **Schema markup (FAQPage JSON-LD) e
+generată de codul nostru**, nu de WordPress (obligatoriu pe headless).
+
+Dacă WordPress nu are nimic pentru o pagină, se folosește fallback-ul din tabelul
 Supabase `page_blocks`.
 
-## 1. Plugin
-Instalează **ACF** (versiunea gratuită e suficientă — Repeater e free din ACF 6.0).
+---
 
-## 2. Field Group: „Content Blocks"
-- **Location:** `Post Type` is equal to `Page`.
-- **Settings → Show in REST API:** `Yes` (altfel câmpurile nu apar în API).
+## Pas 1 — Plugin
+Instalează **ACF** (versiunea gratuită din wp-admin → Plugins → Add New → „ACF").
 
-### Câmpuri
-1. **`blocks`** — *Repeater* (numele câmpului trebuie să fie exact `blocks`)
-   Sub-câmpuri:
-   - **`type`** — *Select*, Return Format = **Value**. Choices:
-     ```
-     faq : FAQ (accordion)
-     richtext : Text
-     cta : Buton CTA
-     ```
-   - **`title`** — *Text* (opțional, titlul secțiunii; valabil pentru toate tipurile)
-   - **`faq_items`** — *Repeater* (Conditional: arată dacă `type` == `faq`)
-     - `q` — *Text* (întrebarea)
-     - `a` — *Textarea* (răspunsul)
-     - _Alternativ, dacă nu vrei repeater imbricat:_ folosește un singur câmp
-       **`faq`** *Textarea*, cu câte un rând `Întrebare | Răspuns`.
-   - **`body`** — *WYSIWYG Editor* (Conditional: `type` == `richtext` SAU `cta`)
-     Pentru `richtext` = conținutul HTML; pentru `cta` = textul opțional de sub titlu.
-   - **`cta_label`** — *Text* (Conditional: `type` == `cta`) — textul butonului
-   - **`cta_href`** — *Text* (Conditional: `type` == `cta`) — linkul (ex. `/profesionisti`)
+## Pas 2 — Creează câmpul (o singură dată)
+1. wp-admin → **ACF → Field Groups → Add New**. Nume: `Content Blocks`.
+2. **Add Field:**
+   - Field Label: `Content Blocks`
+   - Field Name: **`content_blocks`** (exact așa — codul îl citește după acest nume)
+   - Field Type: **Textarea**
+   - Rows: `12` (sau cât vrei)
+3. **Settings (jos):** Location → `Post Type` is equal to `Page`.
+4. **Settings → tab „Presentation" / „Show in REST API": `Yes`.** (esențial — altfel
+   câmpul nu apare în API-ul citit de site)
+5. Salvează (Save Changes).
 
-## 3. Paginile (convenția de slug)
-Pentru fiecare pagină din site creezi o WP Page cu slug `blocks-<path>`:
+## Pas 3 — Creează o pagină per locație din site (convenția de slug)
+Pentru fiecare pagină pe care vrei blocuri, creezi în wp-admin → **Pages → Add New**
+o pagină cu slug `blocks-<path>`:
 
-| Pagina site                                   | Slug WP                                          |
-| --------------------------------------------- | ------------------------------------------------ |
-| `/` (homepage)                                | `blocks-home`                                    |
-| `/meseriasi/electrician`                      | `blocks-meseriasi-electrician`                   |
-| `/locatii-meseriasi/bucuresti-bucuresti`      | `blocks-locatii-meseriasi-bucuresti-bucuresti`   |
-| `/locatii-meseriasi/bucuresti-sectorul-4`     | `blocks-locatii-meseriasi-bucuresti-sectorul-4`  |
+| Pagina site                                | Slug paginii WP (Permalink)                     |
+| ------------------------------------------ | ----------------------------------------------- |
+| `/` (homepage)                             | `blocks-home`                                   |
+| `/meseriasi/electrician`                   | `blocks-meseriasi-electrician`                  |
+| `/locatii-meseriasi/bucuresti-bucuresti`   | `blocks-locatii-meseriasi-bucuresti-bucuresti`  |
+| `/locatii-meseriasi/bucuresti-sectorul-4`  | `blocks-locatii-meseriasi-bucuresti-sectorul-4` |
 
-Adaugi blocurile în repeater-ul `blocks`, în ordinea dorită. Modificările apar pe
-site în ~5 minute (ISR). Conținutul paginii WP în sine e ignorat — citim doar ACF.
+> Titlul/conținutul paginii WP nu contează — site-ul citește doar câmpul ACF.
+> Poți pune titlul „Blocuri — Homepage" ca să le găsești ușor.
+
+## Pas 4 — Scrie blocurile în câmpul `Content Blocks`
+Fiecare bloc începe cu o linie `[tip] Titlu opțional`. Liniile de dedesubt (până la
+următorul `[tip]`) sunt conținutul blocului. Lasă un rând gol între blocuri.
+
+### FAQ (acordeon + schema)
+Câte o linie `Întrebare | Răspuns`:
+```
+[faq] Întrebări frecvente
+Cât costă listarea? | Listarea de bază este gratuită.
+Cum apar pe orașul meu? | Alegi localitatea din listă în profil.
+```
+
+### Versus (tabel comparativ pe 2 coloane)
+Prima linie = capetele coloanelor; restul = rânduri `stânga | dreapta`:
+```
+[versus] HandyFlow vs alte platforme
+HandyFlow | Alte platforme
+Listare gratuită de bază | Comision la fiecare lucrare
+Profil optimizat SEO cu schema | Vizibilitate redusă în Google
+Aplicație mobilă inclusă | Doar web
+```
+
+### CTA (buton)
+```
+[cta] Ești meseriaș?
+text: Creează-ți profilul și apari în directorul HandyFlow.
+button: Înscrie-te gratuit | /profesionisti
+```
+
+### Rich text (HTML liber)
+```
+[richtext] Despre HandyFlow
+<p>HandyFlow conectează clienții cu meseriași verificați din toată România.</p>
+```
+
+## Pas 5 — Publici
+Apeși **Publish/Update** pe pagină. Modificările apar pe site în **~5 minute** (ISR).
+
+---
+
+### Tipuri disponibile
+`faq` · `versus` · `cta` · `richtext`. Le poți combina în orice ordine în același câmp.

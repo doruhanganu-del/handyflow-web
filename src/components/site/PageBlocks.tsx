@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getPageBlocks, type FaqData, type RichtextData, type CtaData } from "@/lib/page-blocks";
+import { getPageBlocks, type FaqData, type RichtextData, type CtaData, type VersusData } from "@/lib/page-blocks";
 import { JsonLd, faqSchema } from "@/lib/seo";
 import { FaqAccordion } from "@/components/site/FaqAccordion";
 
@@ -42,6 +42,45 @@ export async function PageBlocks({ path, className }: { path: string; className?
                 className="prose prose-gray dark:prose-invert max-w-none"
                 dangerouslySetInnerHTML={{ __html: d.html }}
               />
+            </section>
+          );
+        }
+
+        if (b.type === "versus") {
+          const d = b.data as VersusData;
+          const rows = (d.rows ?? []).filter((r) => r.left || r.right);
+          if (rows.length === 0) return null;
+          return (
+            <section key={b.id}>
+              {d.title && (
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-5">{d.title}</h2>
+              )}
+              <div className="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-700">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr>
+                      <th className="w-1/2 px-5 py-3 text-left font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/20 border-b border-gray-200 dark:border-gray-700">
+                        {d.left_header}
+                      </th>
+                      <th className="w-1/2 px-5 py-3 text-left font-semibold text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-800 border-b border-l border-gray-200 dark:border-gray-700">
+                        {d.right_header}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((r, i) => (
+                      <tr key={i} className="border-b border-gray-100 dark:border-gray-800 last:border-0">
+                        <td className="px-5 py-3 text-gray-800 dark:text-gray-100 bg-blue-50/40 dark:bg-blue-900/10 align-top">
+                          {r.left}
+                        </td>
+                        <td className="px-5 py-3 text-gray-600 dark:text-gray-400 border-l border-gray-100 dark:border-gray-800 align-top">
+                          {r.right}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </section>
           );
         }
