@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { tradeLabel } from "@/lib/trades";
-import { MapPin, Phone, Globe } from "lucide-react";
+import { MapPin, Phone } from "lucide-react";
 
 export interface DirectoryProfile {
   id: string;
@@ -12,13 +12,11 @@ export interface DirectoryProfile {
   county: string | null;
   bio: string | null;
   phone: string | null;
-  website: string | null;
   is_name_public: boolean;
   is_trade_public: boolean;
   is_city_public: boolean;
   is_bio_public: boolean;
   is_phone_public: boolean;
-  is_website_public: boolean;
   is_avatar_public: boolean;
 }
 
@@ -61,11 +59,6 @@ export function ProfileCard({ p }: { p: DirectoryProfile }) {
             <Phone className="h-3 w-3" /> {p.phone}
           </span>
         )}
-        {p.is_website_public && p.website && (
-          <span className="inline-flex items-center gap-1 text-xs px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded-lg text-gray-600 dark:text-gray-400">
-            <Globe className="h-3 w-3" /> Website
-          </span>
-        )}
       </div>
     </Link>
   );
@@ -73,5 +66,5 @@ export function ProfileCard({ p }: { p: DirectoryProfile }) {
 
 /** Columns of fields needed by ProfileCard, for Supabase selects. */
 export const PROFILE_CARD_COLUMNS =
-  "id, slug, display_name, trade, city, county, bio, phone, website, avatar_url, " +
-  "is_name_public, is_trade_public, is_city_public, is_bio_public, is_phone_public, is_website_public, is_avatar_public";
+  "id, slug, display_name, trade, city, county, bio, phone, avatar_url, " +
+  "is_name_public, is_trade_public, is_city_public, is_bio_public, is_phone_public, is_avatar_public";

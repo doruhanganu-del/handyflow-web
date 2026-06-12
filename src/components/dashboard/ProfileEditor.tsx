@@ -26,7 +26,6 @@ const VISIBILITY_FIELDS: VisibilityField[] = [
   { field: "city", toggleField: "is_city_public", label: "Oraș" },
   { field: "bio", toggleField: "is_bio_public", label: "Descriere" },
   { field: "phone", toggleField: "is_phone_public", label: "Telefon" },
-  { field: "website", toggleField: "is_website_public", label: "Website" },
   { field: "portfolio_urls", toggleField: "is_portfolio_public", label: "Portofoliu" },
   { field: "avatar_url", toggleField: "is_avatar_public", label: "Fotografie profil" },
 ];
@@ -39,13 +38,11 @@ export function ProfileEditor({ userId, profile }: Props) {
     county: profile?.county ?? "",
     bio: profile?.bio ?? "",
     phone: profile?.phone ?? "",
-    website: profile?.website ?? "",
     is_name_public: profile?.is_name_public ?? true,
     is_trade_public: profile?.is_trade_public ?? true,
     is_city_public: profile?.is_city_public ?? true,
     is_bio_public: profile?.is_bio_public ?? true,
     is_phone_public: profile?.is_phone_public ?? false,
-    is_website_public: profile?.is_website_public ?? true,
     is_portfolio_public: profile?.is_portfolio_public ?? true,
     is_avatar_public: profile?.is_avatar_public ?? true,
   });
@@ -120,10 +117,6 @@ export function ProfileEditor({ userId, profile }: Props) {
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-4">
-              <Input label="Website" type="url" placeholder="https://..." value={form.website} onChange={(e) => setForm((f) => ({ ...f, website: e.target.value }))} className="flex-1" />
-              <Toggle checked={form.is_website_public} onChange={(v) => setToggle("is_website_public", v)} />
-            </div>
           </div>
         </Card>
 
@@ -162,9 +155,6 @@ export function ProfileEditor({ userId, profile }: Props) {
             <div className="flex gap-2 flex-wrap">
               {form.is_phone_public && form.phone && (
                 <span className="text-xs px-3 py-1 bg-white dark:bg-gray-700 rounded-full border border-gray-200 dark:border-gray-600">📞 {form.phone}</span>
-              )}
-              {form.is_website_public && form.website && (
-                <span className="text-xs px-3 py-1 bg-white dark:bg-gray-700 rounded-full border border-gray-200 dark:border-gray-600">🌐 Website</span>
               )}
             </div>
           </div>

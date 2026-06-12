@@ -56,7 +56,7 @@ const benefits = [
 
 const freeFeatures = [
   "Profil public în director",
-  "Date de contact (telefon, WhatsApp, website)",
+  "Date de contact (telefon, WhatsApp)",
   "Până la 3 fotografii de lucrări",
   "Control asupra datelor afișate",
 ];

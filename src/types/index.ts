@@ -77,7 +77,6 @@ export interface Profile {
   country: string;
   bio: string | null;
   phone: string | null;
-  website: string | null;
   portfolio_urls: string[];
   avatar_url: string | null;
   // Privacy toggles for public directory
@@ -86,7 +85,6 @@ export interface Profile {
   is_city_public: boolean;
   is_bio_public: boolean;
   is_phone_public: boolean;
-  is_website_public: boolean;
   is_portfolio_public: boolean;
   is_avatar_public: boolean;
   slug: string;

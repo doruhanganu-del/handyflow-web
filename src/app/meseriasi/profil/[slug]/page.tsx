@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { ReviewForm } from "@/components/site/ReviewForm";
 import { ProfileActions } from "@/components/site/ProfileActions";
 import { tradeLabel, locationSlug, locationLabel } from "@/lib/trades";
-import { MapPin, Phone, Globe, Star, Award, Paperclip, Briefcase, Users } from "lucide-react";
+import { MapPin, Phone, Star, Award, Paperclip, Briefcase, Users } from "lucide-react";
 import type { Metadata } from "next";
 
 interface Props {
@@ -25,7 +25,6 @@ interface WebProfile {
   county: string | null;
   bio: string | null;
   phone: string | null;
-  website: string | null;
   avatar_url: string | null;
   slug: string;
   is_name_public: boolean;
@@ -33,7 +32,6 @@ interface WebProfile {
   is_city_public: boolean;
   is_bio_public: boolean;
   is_phone_public: boolean;
-  is_website_public: boolean;
   is_avatar_public: boolean;
   hire_count: number;
 }
@@ -129,7 +127,6 @@ export default async function ProfilePublicPage({ params }: Props) {
     url: `${SITE_URL}/meseriasi/profil/${slug}`,
     ...(profile.is_avatar_public && profile.avatar_url ? { image: profile.avatar_url } : {}),
     ...(profile.is_phone_public && profile.phone ? { telephone: profile.phone } : {}),
-    ...(profile.is_website_public && profile.website ? { sameAs: [profile.website] } : {}),
     address: {
       "@type": "PostalAddress",
       addressLocality: profile.city ?? undefined,
@@ -220,16 +217,6 @@ export default async function ProfilePublicPage({ params }: Props) {
                 className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border-2 border-gray-200 dark:border-gray-600 hover:border-blue-400 text-gray-700 dark:text-gray-300 font-medium rounded-xl transition-colors"
               >
                 <Phone className="h-5 w-5" /> {profile.phone}
-              </a>
-            )}
-            {profile.is_website_public && profile.website && (
-              <a
-                href={profile.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border-2 border-gray-200 dark:border-gray-600 hover:border-blue-400 text-gray-700 dark:text-gray-300 font-medium rounded-xl transition-colors"
-              >
-                <Globe className="h-5 w-5" /> Website
               </a>
             )}
           </div>
