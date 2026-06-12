@@ -72,6 +72,7 @@ export interface Profile {
   user_id: string;
   display_name: string;
   trade: TradeType;
+  trades: TradeType[];
   city: string;
   county: string;
   country: string;

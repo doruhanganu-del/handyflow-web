@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { SiteNav } from "@/components/site/SiteNav";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { DashboardTopbar } from "@/components/dashboard/DashboardTopbar";
 import { computeEntitlement, mobilePremium, type MobileProfile } from "@/lib/entitlement";
 
 // Private messaging area — not indexable.
@@ -44,6 +45,7 @@ export default async function MesajeLayout({ children }: { children: React.React
             isPro={entitlement.isPremium}
           />
           <main className="flex-1 min-w-0 overflow-auto">
+            <DashboardTopbar />
             <div className="max-w-3xl mx-auto px-4 py-8">{children}</div>
           </main>
         </div>

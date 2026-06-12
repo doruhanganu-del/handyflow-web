@@ -112,8 +112,9 @@ export default function HomePage() {
       {/* Mobile app promo */}
       <MobileAppPromo />
 
-      {/* Editable content from WordPress (Page slug "homepage-continut") */}
-      <WpContent slug="homepage-continut" />
+      {/* Editable content from WordPress (Gutenberg) on the "home" page —
+          same page that holds the ACF content blocks below. */}
+      <WpContent slug="home" />
 
       {/* Editable content blocks (FAQ, rich text, CTA) — managed in Supabase page_blocks */}
       <section className="py-12 px-4">

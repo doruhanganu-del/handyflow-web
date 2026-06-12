@@ -32,9 +32,17 @@ const VISIBILITY_FIELDS: VisibilityField[] = [
 ];
 
 export function ProfileEditor({ userId, profile }: Props) {
+  const initialTrades: TradeType[] =
+    profile?.trades && profile.trades.length > 0
+      ? profile.trades
+      : profile?.trade
+        ? [profile.trade]
+        : ["electrician"];
+
   const [form, setForm] = useState({
     display_name: profile?.display_name ?? "",
     trade: profile?.trade ?? "electrician",
+    trades: initialTrades as TradeType[],
     city: profile?.city ?? "",
     county: profile?.county ?? "",
     bio: profile?.bio ?? "",
@@ -52,10 +60,22 @@ export function ProfileEditor({ userId, profile }: Props) {
 
   const setToggle = (key: string, val: boolean) => setForm((f) => ({ ...f, [key]: val }));
 
+  const toggleTrade = (v: TradeType) =>
+    setForm((f) => {
+      const has = f.trades.includes(v);
+      const trades = has ? f.trades.filter((t) => t !== v) : [...f.trades, v];
+      return { ...f, trades, trade: trades[0] ?? f.trade };
+    });
+
   const handleSave = async () => {
     setSaving(true);
     const supabase = createClient();
-    await supabase.from("web_profiles").update(form).eq("user_id", userId);
+    // Keep `trade` (single, used by sync + primary) in sync with the first selected.
+    const trades = form.trades.length > 0 ? form.trades : [form.trade];
+    await supabase
+      .from("web_profiles")
+      .update({ ...form, trades, trade: trades[0] })
+      .eq("user_id", userId);
     setSaving(false);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
@@ -81,12 +101,33 @@ export function ProfileEditor({ userId, profile }: Props) {
               <Toggle checked={form.is_name_public} onChange={(v) => setToggle("is_name_public", v)} />
             </div>
 
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 block">Meserie</label>
-                <select value={form.trade} onChange={(e) => setForm((f) => ({ ...f, trade: e.target.value as TradeType }))} className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-sm min-h-[44px]">
-                  {Object.entries(TRADE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                </select>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 block">
+                  Meserii <span className="text-gray-400 font-normal">(poți alege mai multe)</span>
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-0.5 max-h-56 overflow-y-auto rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 p-2">
+                  {Object.entries(TRADE_LABELS).map(([v, l]) => {
+                    const checked = form.trades.includes(v as TradeType);
+                    return (
+                      <label
+                        key={v}
+                        className="flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50 text-sm text-gray-700 dark:text-gray-200"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleTrade(v as TradeType)}
+                          className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        />
+                        {l}
+                      </label>
+                    );
+                  })}
+                </div>
+                {form.trades.length === 0 && (
+                  <p className="text-xs text-red-500 mt-1">Alege cel puțin o meserie.</p>
+                )}
               </div>
               <Toggle checked={form.is_trade_public} onChange={(v) => setToggle("is_trade_public", v)} />
             </div>
@@ -149,7 +190,13 @@ export function ProfileEditor({ userId, profile }: Props) {
                   {form.is_name_public ? form.display_name || "Numele tău" : <span className="text-gray-400 italic">Ascuns</span>}
                 </div>
                 <div className="text-sm text-blue-600 font-medium">
-                  {form.is_trade_public ? TRADE_LABELS[form.trade as keyof typeof TRADE_LABELS] : <span className="text-gray-400 italic text-sm">Ascuns</span>}
+                  {form.is_trade_public ? (
+                    (form.trades.length ? form.trades : [form.trade])
+                      .map((t) => TRADE_LABELS[t as keyof typeof TRADE_LABELS])
+                      .join(", ")
+                  ) : (
+                    <span className="text-gray-400 italic text-sm">Ascuns</span>
+                  )}
                 </div>
               </div>
             </div>

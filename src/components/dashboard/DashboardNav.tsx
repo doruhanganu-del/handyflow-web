@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import {
   LayoutDashboard, User, LogOut, Menu, X, Star,
   Images, Briefcase, Award, MessageSquareQuote, CreditCard, MessageCircle
@@ -100,7 +99,6 @@ export function DashboardNav({ displayName, avatarUrl, isPro }: Props) {
             <div className="text-sm font-medium text-gray-900 dark:text-white truncate">{displayName}</div>
             {isPro && <Badge variant="blue" className="text-[10px]">Premium</Badge>}
           </div>
-          <ThemeToggle />
         </div>
         <button
           onClick={handleLogout}

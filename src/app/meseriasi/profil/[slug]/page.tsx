@@ -23,6 +23,7 @@ interface WebProfile {
   user_id: string;
   display_name: string;
   trade: string;
+  trades: string[] | null;
   city: string | null;
   county: string | null;
   bio: string | null;
@@ -115,6 +116,7 @@ export default async function ProfilePublicPage({ params }: Props) {
   const loginHref = `/auth/login?next=/meseriasi/profil/${slug}`;
 
   const tradeSlug = profile.trade;
+  const tradeSlugs = profile.trades && profile.trades.length > 0 ? profile.trades : [profile.trade];
   const locSlug = locationSlug(profile.county, profile.city);
   const name = profile.is_name_public ? profile.display_name : "Meșter HandyFlow";
   const avgRating = reviews.length
@@ -136,7 +138,7 @@ export default async function ProfilePublicPage({ params }: Props) {
       addressCountry: "RO",
     },
     description: profile.is_bio_public ? profile.bio ?? undefined : undefined,
-    knowsAbout: tradeLabel(tradeSlug),
+    knowsAbout: tradeSlugs.map(tradeLabel),
     ...(reviews.length
       ? {
           aggregateRating: {
@@ -177,9 +179,13 @@ export default async function ProfilePublicPage({ params }: Props) {
             <div className="flex-1 min-w-0">
               <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{name}</h1>
               {profile.is_trade_public && (
-                <Link href={`/meseriasi/${tradeSlug}`}>
-                  <Badge variant="blue" className="mt-2">{tradeLabel(tradeSlug)}</Badge>
-                </Link>
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {tradeSlugs.map((t) => (
+                    <Link key={t} href={`/meseriasi/${t}`}>
+                      <Badge variant="blue">{tradeLabel(t)}</Badge>
+                    </Link>
+                  ))}
+                </div>
               )}
               {profile.is_city_public && profile.city && (
                 <div className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400 mt-2 text-sm">

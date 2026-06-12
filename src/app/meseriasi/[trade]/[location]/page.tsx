@@ -18,7 +18,7 @@ async function fetchMatches(trade: string, location: string) {
   const { data } = await supabase
     .from("web_profiles")
     .select(PROFILE_CARD_COLUMNS)
-    .eq("trade", trade)
+    .or(`trade.eq.${trade},trades.cs.{${trade}}`)
     .eq("is_trade_public", true)
     .neq("slug", null)
     .neq("display_name", "")

@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { DashboardTopbar } from "@/components/dashboard/DashboardTopbar";
 import { computeEntitlement, mobilePremium, type MobileProfile } from "@/lib/entitlement";
 
 // Private area — never index the authenticated dashboard.
@@ -54,6 +55,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         isPro={entitlement.isPremium}
       />
       <main className="flex-1 min-w-0 overflow-auto">
+        <DashboardTopbar />
         {children}
       </main>
     </div>
