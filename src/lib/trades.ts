@@ -10,8 +10,8 @@ export const TRADES: Trade[] = (Object.entries(TRADE_LABELS) as [TradeType, stri
   ([slug, label]) => ({ slug, label })
 );
 
-/** Trades shown in the directory index grid (excludes the generic catch-all). */
-export const INDEX_TRADES: Trade[] = TRADES.filter((t) => t.slug !== "alte-servicii");
+/** Trades shown in the directory index grid (includes the "Alte servicii" catch-all, listed last). */
+export const INDEX_TRADES: Trade[] = TRADES;
 
 export function isValidTradeSlug(slug: string): slug is TradeType {
   return slug in TRADE_LABELS;
