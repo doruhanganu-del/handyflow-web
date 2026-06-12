@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,7 +7,8 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/client";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import { TRADE_LABELS, type TradeType } from "@/types";
+import { TRADE_LABELS } from "@/types";
+import { Wrench, Search } from "lucide-react";
 
 const schema = z.object({
   display_name: z.string().min(2, "Minim 2 caractere"),
@@ -22,7 +22,9 @@ type FormData = z.infer<typeof schema>;
 export function RegisterForm() {
   const params = useSearchParams();
   const router = useRouter();
-  const role = params.get("role") ?? "professional";
+  const [role, setRole] = useState<"professional" | "client">(
+    params.get("role") === "client" ? "client" : "professional"
+  );
   const isProfessional = role === "professional";
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormData>({
@@ -59,9 +61,22 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
-      {/* Role indicator */}
-      <div className={`rounded-xl px-4 py-3 text-sm font-medium border ${isProfessional ? "bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-900/30 dark:border-blue-700 dark:text-blue-300" : "bg-green-50 border-green-200 text-green-700 dark:bg-green-900/30 dark:border-green-700 dark:text-green-300"}`}>
-        {isProfessional ? "Cont de Profesionist / Meșter" : "Cont pentru Căutare Meșteri"}
+      {/* Role toggle */}
+      <div className="grid grid-cols-2 gap-2 p-1 bg-gray-100 dark:bg-gray-700/40 rounded-xl">
+        <button
+          type="button"
+          onClick={() => setRole("professional")}
+          className={`flex items-center justify-center gap-2 min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${isProfessional ? "bg-white dark:bg-gray-800 text-blue-700 dark:text-blue-300 shadow-sm" : "text-gray-500 dark:text-gray-400"}`}
+        >
+          <Wrench className="h-4 w-4" /> Sunt meseriaș
+        </button>
+        <button
+          type="button"
+          onClick={() => setRole("client")}
+          className={`flex items-center justify-center gap-2 min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${!isProfessional ? "bg-white dark:bg-gray-800 text-green-700 dark:text-green-300 shadow-sm" : "text-gray-500 dark:text-gray-400"}`}
+        >
+          <Search className="h-4 w-4" /> Sunt client
+        </button>
       </div>
 
       <Input
@@ -116,18 +131,6 @@ export function RegisterForm() {
       <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
         Prin înregistrare ești de acord cu{" "}
         <a href="/termeni" className="text-blue-600 hover:underline">Termenii și Condițiile</a>.
-      </p>
-
-      <p className="text-sm text-center text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-gray-700 pt-4">
-        {isProfessional ? (
-          <>Cauți un meșter?{" "}
-            <Link href="/auth/register?role=client" className="text-blue-600 hover:underline font-medium">Creează cont de client</Link>
-          </>
-        ) : (
-          <>Ești meșter?{" "}
-            <Link href="/auth/register?role=professional" className="text-blue-600 hover:underline font-medium">Creează cont de profesionist</Link>
-          </>
-        )}
       </p>
     </form>
   );
