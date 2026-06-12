@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Toggle } from "@/components/ui/Toggle";
+import { LocalityPicker } from "@/components/site/LocalityPicker";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { TRADE_LABELS, type Profile, type TradeType } from "@/types";
@@ -91,7 +92,13 @@ export function ProfileEditor({ userId, profile }: Props) {
             </div>
 
             <div className="flex items-center justify-between gap-4">
-              <Input label="Oraș" value={form.city} onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))} className="flex-1" />
+              <div className="flex-1">
+                <LocalityPicker
+                  label="Localitate"
+                  value={form.city ? { city: form.city, county: form.county } : null}
+                  onChange={(loc) => setForm((f) => ({ ...f, city: loc?.city ?? "", county: loc?.county ?? "" }))}
+                />
+              </div>
               <Toggle checked={form.is_city_public} onChange={(v) => setToggle("is_city_public", v)} />
             </div>
 

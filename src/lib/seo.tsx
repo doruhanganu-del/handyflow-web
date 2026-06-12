@@ -2,6 +2,8 @@
  * Structured-data (JSON-LD) helpers for SEO. Builders return plain schema.org
  * objects; <JsonLd> renders them into a <script type="application/ld+json">.
  */
+import { slugify } from "@/lib/trades";
+
 export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://www.handyflow.ro").replace(/\/$/, "");
 
 export const ORG = {
@@ -30,11 +32,15 @@ export function clampDesc(input: string, max = 135): string {
   return s.slice(0, max - 1).replace(/\s+\S*$/, "").trimEnd() + "…";
 }
 
-/** "Localitate, Județ" — dedups when they're identical (e.g. București). */
+/** "Localitate, Județ" — dedups when identical, or when the name already embeds
+ *  the county (e.g. "Bucuresti - Sectorul 4" stays as-is, not "..., București"). */
 export function placeLabel(name?: string | null, county?: string | null): string {
   const n = (name ?? "").trim();
   const c = (county ?? "").trim();
   if (!c || c === n) return n;
+  const ns = slugify(n);
+  const cs = slugify(c);
+  if (ns === cs || ns.startsWith(`${cs}-`)) return n;
   return `${n}, ${c}`;
 }
 

@@ -7,6 +7,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/client";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
+import { LocalityPicker } from "@/components/site/LocalityPicker";
 import { TRADE_LABELS, type TradeType } from "@/types";
 import { slugify } from "@/lib/utils";
 import { CheckCircle } from "lucide-react";
@@ -38,7 +39,7 @@ export function OnboardingForm({ userId, role }: Props) {
   const [error, setError] = useState<string | null>(null);
   const isProfessional = role === "professional";
 
-  const { register, handleSubmit, watch, formState: { errors } } = useForm<FormData>({
+  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
       trade: "electrician",
@@ -122,8 +123,17 @@ export function OnboardingForm({ userId, role }: Props) {
       {/* Step 1: Locatie */}
       {step === 1 && (
         <>
-          <Input label="Orașul" placeholder="ex: Cluj-Napoca" error={errors.city?.message} {...register("city")} />
-          <Input label="Județul" placeholder="ex: Cluj" error={errors.county?.message} {...register("county")} />
+          <LocalityPicker
+            label="Localitatea"
+            value={watch("city") ? { city: watch("city"), county: watch("county") } : null}
+            onChange={(loc) => {
+              setValue("city", loc?.city ?? "", { shouldValidate: true });
+              setValue("county", loc?.county ?? "", { shouldValidate: true });
+            }}
+          />
+          {(errors.city || errors.county) && (
+            <p className="-mt-3 text-sm text-red-600">Alege localitatea din listă.</p>
+          )}
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Țara</label>
             <select className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-sm min-h-[44px]" {...register("country")}>

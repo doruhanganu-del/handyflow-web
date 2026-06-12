@@ -41,7 +41,15 @@ export function locationSlug(county?: string | null, city?: string | null): stri
   return parts.join("-");
 }
 
-/** Human label for a location, e.g. "Ploiesti, Prahova". */
+/** Human label for a location, e.g. "Ploiesti, Prahova". Skips the county when
+ *  the city already embeds it (e.g. "Bucuresti - Sectorul 4"). */
 export function locationLabel(county?: string | null, city?: string | null): string {
-  return [city, county].filter(Boolean).join(", ");
+  const cityS = (city ?? "").trim();
+  const countyS = (county ?? "").trim();
+  if (!cityS) return countyS;
+  if (!countyS) return cityS;
+  const a = slugify(cityS);
+  const b = slugify(countyS);
+  if (a === b || a.startsWith(`${b}-`)) return cityS;
+  return `${cityS}, ${countyS}`;
 }

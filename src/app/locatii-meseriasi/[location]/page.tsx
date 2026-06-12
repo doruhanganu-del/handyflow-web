@@ -51,7 +51,7 @@ async function fetchPros(location: string): Promise<DirectoryProfile[]> {
 function resolveName(loc: Locality | null, pros: DirectoryProfile[]) {
   const name = loc?.name ?? pros[0]?.city ?? "";
   const county = loc?.county ?? pros[0]?.county ?? "";
-  return { name, county, where: county ? `${name}, ${county}` : name };
+  return { name, county, where: placeLabel(name, county) };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
