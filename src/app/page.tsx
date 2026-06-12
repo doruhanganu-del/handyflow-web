@@ -7,6 +7,7 @@ import { MobileAppPromo } from "@/components/site/MobileAppPromo";
 import { BlogCarousel } from "@/components/site/BlogCarousel";
 import { SearchFilters } from "@/components/site/SearchFilters";
 import { WpContent } from "@/components/site/WpContent";
+import { ProBenefitsModal } from "@/components/site/ProBenefitsModal";
 import { INDEX_TRADES } from "@/lib/trades";
 import { Wrench, Search, Star } from "lucide-react";
 
@@ -72,11 +73,13 @@ export default function HomePage() {
       <section className="py-20 px-4">
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="text-3xl font-bold mb-4 text-gray-900 dark:text-white">Simplu și transparent</h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-10">Începi gratuit. Plătești doar când afacerea ta crește.</p>
+          <p className="text-gray-600 dark:text-gray-400 mb-10">
+            Începi cu 30 de zile PRO gratuit. Apoi rămâi gratuit (listare de bază) sau treci la PRO.
+          </p>
           <div className="grid sm:grid-cols-2 gap-4 max-w-xl mx-auto">
             {[
-              { label: "Trial", desc: "1 lună nelimitat", price: "Gratuit", highlight: true },
-              { label: "PRO", desc: "Nelimitat + toate funcțiile", price: "49 RON/lună", highlight: false },
+              { label: "Gratuit", desc: "Cont gratuit pe viață · listare de bază", price: "0 RON", highlight: false },
+              { label: "PRO", desc: "Promovat în top · recenzii · app nelimitat", price: "49 RON/lună", highlight: true },
             ].map(({ label, desc, price, highlight }) => (
               <div
                 key={label}
@@ -87,6 +90,9 @@ export default function HomePage() {
                 <div className={`text-2xl font-bold mt-3 ${highlight ? "text-blue-600" : "text-gray-900 dark:text-white"}`}>{price}</div>
               </div>
             ))}
+          </div>
+          <div className="mt-6">
+            <ProBenefitsModal />
           </div>
         </div>
       </section>

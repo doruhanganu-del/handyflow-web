@@ -1,4 +1,5 @@
 import { FileText, Users, CheckCircle, Star, Wrench, MessageCircle, Smartphone, ArrowRight } from "lucide-react";
+import { ProBenefitsModal } from "./ProBenefitsModal";
 
 const APP_URL = "https://seo2agency.com/tools/handyflow-app/";
 
@@ -49,6 +50,12 @@ export function MobileAppPromo() {
             <Smartphone className="h-5 w-5" /> Descarcă aplicația
             <ArrowRight className="h-5 w-5" />
           </a>
+          <div className="mt-4">
+            <ProBenefitsModal
+              label="Vezi toate beneficiile PRO"
+              className="text-sm font-medium text-blue-200 hover:text-white underline"
+            />
+          </div>
         </div>
       </div>
     </section>
