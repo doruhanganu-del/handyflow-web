@@ -7,8 +7,8 @@ const inter = Inter({ subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://handyflow.ro"),
-  title: "HandyFlow — Platforma pentru Meseriași",
-  description: "Gestionează oferte, clienți și proiecte. Platforma all-in-one pentru meșteri independenți din România.",
+  title: "HandyFlow - Platforma #1 pentru meseriași",
+  description: "Găsește meseriași verificați în România pe HandyFlow: electricieni, instalatori, constructori și alți specialiști în orașul tău.",
   keywords: "electrician, instalator, constructor, oferte, CRM, meseriași România",
 };
 

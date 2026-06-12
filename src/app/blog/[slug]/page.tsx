@@ -6,7 +6,7 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Badge } from "@/components/ui/Badge";
 import { getPostBySlug, getAllPostSlugs, toPlainText } from "@/lib/wordpress";
-import { JsonLd, breadcrumbSchema } from "@/lib/seo";
+import { JsonLd, breadcrumbSchema, clampDesc } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
 import { CalendarDays, User, ChevronLeft } from "lucide-react";
 
@@ -35,11 +35,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPostBySlug(slug);
   if (!post) return { title: "Articol negăsit — HandyFlow" };
 
-  const description = post.excerpt || toPlainText(post.content).slice(0, 160);
+  const description = clampDesc(post.excerpt || toPlainText(post.content));
   const url = `${SITE_URL}/blog/${post.slug}`;
 
   return withSeoOverride(`/blog/${post.slug}`, {
-    title: `${post.title} — Blog HandyFlow`,
+    title: `${post.title} - HandyFlow`,
     description,
     alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {

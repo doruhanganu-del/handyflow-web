@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { ReviewForm } from "@/components/site/ReviewForm";
 import { ProfileActions } from "@/components/site/ProfileActions";
 import { tradeLabel, locationSlug, locationLabel } from "@/lib/trades";
-import { JsonLd, breadcrumbSchema } from "@/lib/seo";
+import { JsonLd, breadcrumbSchema, clampDesc } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
 import { MapPin, Phone, Star, Award, Paperclip, Briefcase, Users } from "lucide-react";
 import type { Metadata } from "next";
@@ -59,8 +59,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const name = profile.is_name_public ? profile.display_name : "Meșter";
   const loc = locationLabel(profile.county, profile.city);
   return withSeoOverride(`/meseriasi/profil/${slug}`, {
-    title: `${name} — ${tradeLabel(profile.trade)}${loc ? ` în ${loc}` : ""} | HandyFlow`,
-    description: `Contactează ${name}, ${tradeLabel(profile.trade)}${loc ? ` din ${loc}` : ""}, pe HandyFlow. Vezi portofoliu, servicii și recenzii.`,
+    title: `${name} - HandyFlow`,
+    description: clampDesc(`Contactează ${name}, ${tradeLabel(profile.trade)}${loc ? ` din ${loc}` : ""}, pe HandyFlow. Vezi portofoliu, servicii și recenzii.`),
     alternates: { canonical: `/meseriasi/profil/${slug}` },
   });
 }

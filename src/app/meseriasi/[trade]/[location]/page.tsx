@@ -6,7 +6,7 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/components/site/ProfileCard";
 import { isValidTradeSlug, tradeLabel, locationSlug, locationLabel } from "@/lib/trades";
-import { JsonLd, breadcrumbSchema, itemListSchema } from "@/lib/seo";
+import { JsonLd, breadcrumbSchema, itemListSchema, clampDesc } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
 
 interface Props {
@@ -37,10 +37,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isValidTradeSlug(trade)) return { title: "Meseriași — HandyFlow" };
   const tLabel = tradeLabel(trade);
   const { label } = await fetchMatches(trade, location);
-  const where = label ?? location;
+  const where = (label ?? location).replace(/^(.+),\s*\1$/, "$1");
   return withSeoOverride(`/meseriasi/${trade}/${location}`, {
-    title: `${tLabel} în ${where} | HandyFlow`,
-    description: `${tLabel} disponibili în ${where}. Vezi profiluri, recenzii și contactează direct pe HandyFlow.`,
+    title: `Listă ${tLabel} din ${where} - HandyFlow`,
+    description: clampDesc(`${tLabel} verificați din ${where}. Vezi profiluri, recenzii și contactează direct pe HandyFlow.`),
     alternates: { canonical: `/meseriasi/${trade}/${location}` },
   });
 }

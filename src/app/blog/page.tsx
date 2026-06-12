@@ -10,9 +10,9 @@ import { CalendarDays, ArrowRight } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
   return withSeoOverride("/blog", {
-    title: "Blog — Sfaturi pentru meseriași | HandyFlow",
+    title: "Blog - HandyFlow",
     description:
-      "Articole, ghiduri și sfaturi practice pentru meseriași independenți din România: ofertare, clienți, fiscalitate și creșterea afacerii.",
+      "Sfaturi practice pentru meseriași din România: ofertare, clienți, fiscalitate și creșterea afacerii. Blog HandyFlow.",
     alternates: { canonical: "/blog" },
   });
 }

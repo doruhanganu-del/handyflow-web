@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/components/site/ProfileCard";
 import { isValidTradeSlug, tradeLabel, locationSlug, locationLabel } from "@/lib/trades";
 import { getPageHtml } from "@/lib/wordpress";
-import { JsonLd, breadcrumbSchema, itemListSchema } from "@/lib/seo";
+import { JsonLd, breadcrumbSchema, itemListSchema, clampDesc } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
 import { MapPin } from "lucide-react";
 
@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isValidTradeSlug(trade)) return { title: "Meseriași — HandyFlow" };
   const label = tradeLabel(trade);
   return withSeoOverride(`/meseriasi/${trade}`, {
-    title: `${label} în România — Găsește un specialist | HandyFlow`,
-    description: `Listă de ${label.toLowerCase()} verificați pe HandyFlow. Alege localitatea și contactează direct specialistul potrivit.`,
+    title: `Listă ${label} din România - HandyFlow`,
+    description: clampDesc(`${label} verificați din România. Vezi profiluri, recenzii și contactează direct specialistul pe HandyFlow.`),
     alternates: { canonical: `/meseriasi/${trade}` },
   });
 }

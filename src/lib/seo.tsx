@@ -16,6 +16,28 @@ function abs(url: string): string {
   return url.startsWith("http") ? url : `${SITE_URL}${url}`;
 }
 
+export const BRAND = "HandyFlow";
+
+/** "[Page name] - HandyFlow" */
+export function pageTitle(name: string): string {
+  return `${name} - ${BRAND}`;
+}
+
+/** Trim a meta description to <= 135 characters (whole, with ellipsis). */
+export function clampDesc(input: string, max = 135): string {
+  const s = input.replace(/\s+/g, " ").trim();
+  if (s.length <= max) return s;
+  return s.slice(0, max - 1).replace(/\s+\S*$/, "").trimEnd() + "…";
+}
+
+/** "Localitate, Județ" — dedups when they're identical (e.g. București). */
+export function placeLabel(name?: string | null, county?: string | null): string {
+  const n = (name ?? "").trim();
+  const c = (county ?? "").trim();
+  if (!c || c === n) return n;
+  return `${n}, ${c}`;
+}
+
 export function organizationSchema() {
   return {
     "@context": "https://schema.org",

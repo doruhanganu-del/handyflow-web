@@ -17,9 +17,9 @@ import {
 
 export async function generateMetadata(): Promise<Metadata> {
   return withSeoOverride("/profesionisti", {
-    title: "Pentru profesioniști — Crește-ți afacerea | HandyFlow",
+    title: "Pentru profesioniști - HandyFlow",
     description:
-      "Fii găsit de clienți noi, gestionează-ți profilul, portofoliul de lucrări, recenziile și certificările. Gratuit pentru a începe, Premium pentru tot.",
+      "Fii găsit de clienți noi în directorul HandyFlow. Gestionează-ți profilul, portofoliul, recenziile și certificările.",
     alternates: { canonical: "/profesionisti" },
   });
 }

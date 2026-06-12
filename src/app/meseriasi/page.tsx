@@ -10,9 +10,9 @@ import { Wrench, ChevronRight } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
   return withSeoOverride("/meseriasi", {
-    title: "Meseriași în România — Găsește un specialist | HandyFlow",
+    title: "Listă meseriași din România - HandyFlow",
     description:
-      "Caută electricieni, instalatori, constructori și alți meseriași verificați în orașul tău. Directorul HandyFlow de profesioniști pe meserii și localități.",
+      "Listă completă de meseriași verificați din România. Alege meseria și găsește specialistul potrivit pe HandyFlow.",
     alternates: { canonical: "/meseriasi" },
   });
 }

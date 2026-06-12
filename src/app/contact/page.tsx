@@ -7,8 +7,8 @@ import { Mail, MessageCircle } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
   return withSeoOverride("/contact", {
-    title: "Contact — HandyFlow",
-    description: "Ia legătura cu echipa HandyFlow. Îți răspundem cât de curând.",
+    title: "Contact - HandyFlow",
+    description: "Ia legătura cu echipa HandyFlow. Îți răspundem cât mai repede la întrebări și propuneri.",
     alternates: { canonical: "/contact" },
   });
 }

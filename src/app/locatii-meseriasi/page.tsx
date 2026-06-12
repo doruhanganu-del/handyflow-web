@@ -11,9 +11,9 @@ import { MapPin, ChevronRight } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
   return withSeoOverride("/locatii-meseriasi", {
-    title: "Meseriași pe localități în România | HandyFlow",
+    title: "Caută meseriași din România după locație - HandyFlow",
     description:
-      "Găsește meseriași și specialiști în orașul tău. Răsfoiește localitățile din România cu profesioniști disponibili pe HandyFlow.",
+      "Caută meseriași din România după localitate. Răsfoiește orașele și găsește specialiști disponibili pe HandyFlow.",
     alternates: { canonical: "/locatii-meseriasi" },
   });
 }

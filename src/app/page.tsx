@@ -15,9 +15,9 @@ import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
   return withSeoOverride("/", {
-    title: "HandyFlow — Găsește meseriași verificați în România",
+    title: "HandyFlow - Platforma #1 pentru meseriași",
     description:
-      "Directorul de meseriași HandyFlow: electricieni, instalatori, constructori și alți specialiști verificați în orașul tău. Caută pe meserie și localitate.",
+      "Găsește meseriași verificați în România pe HandyFlow: electricieni, instalatori, constructori și alți specialiști în orașul tău.",
     alternates: { canonical: "/" },
   });
 }
