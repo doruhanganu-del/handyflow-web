@@ -6,6 +6,7 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Badge } from "@/components/ui/Badge";
 import { getPostBySlug, getAllPostSlugs, toPlainText } from "@/lib/wordpress";
+import { JsonLd, breadcrumbSchema } from "@/lib/seo";
 import { CalendarDays, User, ChevronLeft } from "lucide-react";
 
 interface Props {
@@ -84,9 +85,14 @@ export default async function BlogPostPage({ params }: Props) {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
       <SiteNav />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      <JsonLd
+        data={[
+          jsonLd,
+          breadcrumbSchema([
+            { name: "Blog", url: "/blog" },
+            { name: post.title, url: `/blog/${post.slug}` },
+          ]),
+        ]}
       />
 
       <article className="max-w-3xl mx-auto px-4 py-10">

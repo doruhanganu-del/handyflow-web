@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { ReviewForm } from "@/components/site/ReviewForm";
 import { ProfileActions } from "@/components/site/ProfileActions";
 import { tradeLabel, locationSlug, locationLabel } from "@/lib/trades";
+import { JsonLd, breadcrumbSchema } from "@/lib/seo";
 import { MapPin, Phone, Star, Award, Paperclip, Briefcase, Users } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -150,7 +151,16 @@ export default async function ProfilePublicPage({ params }: Props) {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
       <SiteNav />
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd
+        data={[
+          jsonLd,
+          breadcrumbSchema([
+            { name: "Meseriași", url: "/meseriasi" },
+            { name: tradeLabel(tradeSlug), url: `/meseriasi/${tradeSlug}` },
+            { name, url: `/meseriasi/profil/${slug}` },
+          ]),
+        ]}
+      />
 
       <div className="max-w-3xl mx-auto px-4 py-10 space-y-6">
         {/* Header card */}

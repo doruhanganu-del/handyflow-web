@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/components/site/ProfileCard";
 import { isValidTradeSlug, tradeLabel, locationSlug, locationLabel } from "@/lib/trades";
 import { getPageHtml } from "@/lib/wordpress";
+import { JsonLd, breadcrumbSchema, itemListSchema } from "@/lib/seo";
 import { MapPin } from "lucide-react";
 
 interface Props {
@@ -56,6 +57,18 @@ export default async function TradePage({ params }: Props) {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
       <SiteNav />
+      <JsonLd
+        data={[
+          breadcrumbSchema([
+            { name: "Meseriași", url: "/meseriasi" },
+            { name: label, url: `/meseriasi/${trade}` },
+          ]),
+          itemListSchema(
+            `${label} în România`,
+            profiles.filter((p) => p.slug).map((p) => `/meseriasi/profil/${p.slug}`)
+          ),
+        ]}
+      />
 
       <div className="max-w-6xl mx-auto px-4 py-10">
         <nav className="text-sm text-gray-500 dark:text-gray-400 mb-4">
