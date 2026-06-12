@@ -5,14 +5,17 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Badge } from "@/components/ui/Badge";
 import { getPosts, getCategories } from "@/lib/wordpress";
+import { withSeoOverride } from "@/lib/seo-data";
 import { CalendarDays, ArrowRight } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Blog — Sfaturi pentru meseriași | HandyFlow",
-  description:
-    "Articole, ghiduri și sfaturi practice pentru meseriași independenți din România: ofertare, clienți, fiscalitate și creșterea afacerii.",
-  alternates: { canonical: "/blog" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeoOverride("/blog", {
+    title: "Blog — Sfaturi pentru meseriași | HandyFlow",
+    description:
+      "Articole, ghiduri și sfaturi practice pentru meseriași independenți din România: ofertare, clienți, fiscalitate și creșterea afacerii.",
+    alternates: { canonical: "/blog" },
+  });
+}
 
 interface SearchParams {
   page?: string;

@@ -6,14 +6,17 @@ import { SearchFilters } from "@/components/site/SearchFilters";
 import { WpContent } from "@/components/site/WpContent";
 import { getPopulatedLocalities } from "@/lib/locations";
 import { INDEX_TRADES } from "@/lib/trades";
+import { withSeoOverride } from "@/lib/seo-data";
 import { MapPin, ChevronRight } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Meseriași pe localități în România | HandyFlow",
-  description:
-    "Găsește meseriași și specialiști în orașul tău. Răsfoiește localitățile din România cu profesioniști disponibili pe HandyFlow.",
-  alternates: { canonical: "/locatii-meseriasi" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeoOverride("/locatii-meseriasi", {
+    title: "Meseriași pe localități în România | HandyFlow",
+    description:
+      "Găsește meseriași și specialiști în orașul tău. Răsfoiește localitățile din România cu profesioniști disponibili pe HandyFlow.",
+    alternates: { canonical: "/locatii-meseriasi" },
+  });
+}
 
 export default async function LocatiiIndexPage() {
   const localities = await getPopulatedLocalities();

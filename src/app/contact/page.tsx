@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { ContactForm } from "@/components/site/ContactForm";
+import { withSeoOverride } from "@/lib/seo-data";
 import { Mail, MessageCircle } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Contact — HandyFlow",
-  description: "Ia legătura cu echipa HandyFlow. Îți răspundem cât de curând.",
-  alternates: { canonical: "/contact" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeoOverride("/contact", {
+    title: "Contact — HandyFlow",
+    description: "Ia legătura cu echipa HandyFlow. Îți răspundem cât de curând.",
+    alternates: { canonical: "/contact" },
+  });
+}
 
 export default function ContactPage() {
   return (

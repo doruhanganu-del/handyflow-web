@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/components/site/ProfileCard";
 import { isValidTradeSlug, tradeLabel, locationSlug, locationLabel } from "@/lib/trades";
 import { JsonLd, breadcrumbSchema, itemListSchema } from "@/lib/seo";
+import { withSeoOverride } from "@/lib/seo-data";
 
 interface Props {
   params: Promise<{ trade: string; location: string }>;
@@ -37,11 +38,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const tLabel = tradeLabel(trade);
   const { label } = await fetchMatches(trade, location);
   const where = label ?? location;
-  return {
+  return withSeoOverride(`/meseriasi/${trade}/${location}`, {
     title: `${tLabel} în ${where} | HandyFlow`,
     description: `${tLabel} disponibili în ${where}. Vezi profiluri, recenzii și contactează direct pe HandyFlow.`,
     alternates: { canonical: `/meseriasi/${trade}/${location}` },
-  };
+  });
 }
 
 export default async function TradeLocationPage({ params }: Props) {

@@ -9,7 +9,18 @@ import { SearchFilters } from "@/components/site/SearchFilters";
 import { WpContent } from "@/components/site/WpContent";
 import { ProBenefitsModal } from "@/components/site/ProBenefitsModal";
 import { INDEX_TRADES } from "@/lib/trades";
+import { withSeoOverride } from "@/lib/seo-data";
 import { Wrench, Search, Star } from "lucide-react";
+import type { Metadata } from "next";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeoOverride("/", {
+    title: "HandyFlow — Găsește meseriași verificați în România",
+    description:
+      "Directorul de meseriași HandyFlow: electricieni, instalatori, constructori și alți specialiști verificați în orașul tău. Caută pe meserie și localitate.",
+    alternates: { canonical: "/" },
+  });
+}
 
 export default function HomePage() {
   return (

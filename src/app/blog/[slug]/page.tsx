@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { Badge } from "@/components/ui/Badge";
 import { getPostBySlug, getAllPostSlugs, toPlainText } from "@/lib/wordpress";
 import { JsonLd, breadcrumbSchema } from "@/lib/seo";
+import { withSeoOverride } from "@/lib/seo-data";
 import { CalendarDays, User, ChevronLeft } from "lucide-react";
 
 interface Props {
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = post.excerpt || toPlainText(post.content).slice(0, 160);
   const url = `${SITE_URL}/blog/${post.slug}`;
 
-  return {
+  return withSeoOverride(`/blog/${post.slug}`, {
     title: `${post.title} — Blog HandyFlow`,
     description,
     alternates: { canonical: `/blog/${post.slug}` },
@@ -56,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       images: post.featuredImage ? [post.featuredImage.url] : undefined,
     },
-  };
+  });
 }
 
 export default async function BlogPostPage({ params }: Props) {

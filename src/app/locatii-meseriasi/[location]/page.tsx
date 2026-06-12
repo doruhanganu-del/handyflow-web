@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/components/site/ProfileCard";
 import { locationSlug } from "@/lib/trades";
 import { JsonLd, breadcrumbSchema, itemListSchema } from "@/lib/seo";
+import { withSeoOverride } from "@/lib/seo-data";
 import { MapPin } from "lucide-react";
 
 interface Props {
@@ -54,13 +55,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [loc, pros] = await Promise.all([getLocality(location), fetchPros(location)]);
   if (!loc && pros.length === 0) return { title: "Localitate — HandyFlow" };
   const { where } = resolveName(loc, pros);
-  return {
+  return withSeoOverride(`/locatii-meseriasi/${location}`, {
     title: `Meseriași în ${where} | HandyFlow`,
     description: `Găsește meseriași și specialiști verificați în ${where}. Vezi profiluri, recenzii și contactează direct pe HandyFlow.`,
     alternates: { canonical: `/locatii-meseriasi/${location}` },
     // Keep empty localities out of the index to avoid thin content.
     robots: pros.length === 0 ? { index: false, follow: true } : undefined,
-  };
+  });
 }
 
 export default async function LocalityPage({ params }: Props) {

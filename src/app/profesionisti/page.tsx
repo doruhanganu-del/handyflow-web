@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { WpContent } from "@/components/site/WpContent";
+import { withSeoOverride } from "@/lib/seo-data";
 import {
   Search,
   Star,
@@ -14,12 +15,14 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Pentru profesioniști — Crește-ți afacerea | HandyFlow",
-  description:
-    "Fii găsit de clienți noi, gestionează-ți profilul, portofoliul de lucrări, recenziile și certificările. Gratuit pentru a începe, Premium pentru tot.",
-  alternates: { canonical: "/profesionisti" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeoOverride("/profesionisti", {
+    title: "Pentru profesioniști — Crește-ți afacerea | HandyFlow",
+    description:
+      "Fii găsit de clienți noi, gestionează-ți profilul, portofoliul de lucrări, recenziile și certificările. Gratuit pentru a începe, Premium pentru tot.",
+    alternates: { canonical: "/profesionisti" },
+  });
+}
 
 const benefits = [
   {

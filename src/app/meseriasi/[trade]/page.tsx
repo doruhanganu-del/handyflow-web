@@ -8,6 +8,7 @@ import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/comp
 import { isValidTradeSlug, tradeLabel, locationSlug, locationLabel } from "@/lib/trades";
 import { getPageHtml } from "@/lib/wordpress";
 import { JsonLd, breadcrumbSchema, itemListSchema } from "@/lib/seo";
+import { withSeoOverride } from "@/lib/seo-data";
 import { MapPin } from "lucide-react";
 
 interface Props {
@@ -18,11 +19,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { trade } = await params;
   if (!isValidTradeSlug(trade)) return { title: "Meseriași — HandyFlow" };
   const label = tradeLabel(trade);
-  return {
+  return withSeoOverride(`/meseriasi/${trade}`, {
     title: `${label} în România — Găsește un specialist | HandyFlow`,
     description: `Listă de ${label.toLowerCase()} verificați pe HandyFlow. Alege localitatea și contactează direct specialistul potrivit.`,
     alternates: { canonical: `/meseriasi/${trade}` },
-  };
+  });
 }
 
 async function fetchTradeProfiles(trade: string): Promise<DirectoryProfile[]> {

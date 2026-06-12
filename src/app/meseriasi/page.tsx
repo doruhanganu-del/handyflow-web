@@ -5,14 +5,17 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { SearchFilters } from "@/components/site/SearchFilters";
 import { WpContent } from "@/components/site/WpContent";
 import { INDEX_TRADES } from "@/lib/trades";
+import { withSeoOverride } from "@/lib/seo-data";
 import { Wrench, ChevronRight } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Meseriași în România — Găsește un specialist | HandyFlow",
-  description:
-    "Caută electricieni, instalatori, constructori și alți meseriași verificați în orașul tău. Directorul HandyFlow de profesioniști pe meserii și localități.",
-  alternates: { canonical: "/meseriasi" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeoOverride("/meseriasi", {
+    title: "Meseriași în România — Găsește un specialist | HandyFlow",
+    description:
+      "Caută electricieni, instalatori, constructori și alți meseriași verificați în orașul tău. Directorul HandyFlow de profesioniști pe meserii și localități.",
+    alternates: { canonical: "/meseriasi" },
+  });
+}
 
 export default function MeseriasiIndexPage() {
   return (
