@@ -66,6 +66,7 @@ export interface WPPage {
   title: WPRenderedField;
   content: WPRenderedField;
   modified: string;
+  acf?: Record<string, unknown>;
 }
 
 /** Normalized post shape for the UI — flattens the embedded data. */
@@ -250,6 +251,23 @@ export async function getPageHtml(slug: string): Promise<string | null> {
   try {
     const page = await getPageBySlug(slug);
     return page?.content?.rendered?.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * ACF custom fields of a WordPress Page by slug. Requires the field group to
+ * have "Show in REST API" enabled in ACF. Returns null if the page is missing,
+ * ACF isn't installed, or WordPress is unreachable, so callers can fall back.
+ */
+export async function getPageAcf(slug: string): Promise<Record<string, unknown> | null> {
+  try {
+    const { data } = await wpFetch<{ slug: string; acf?: Record<string, unknown> }[]>(
+      "/pages",
+      { slug, _fields: "slug,acf" }
+    );
+    return data.length ? data[0].acf ?? null : null;
   } catch {
     return null;
   }
