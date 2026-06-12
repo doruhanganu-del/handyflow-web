@@ -37,9 +37,10 @@ export interface PageBlock {
  * Editable content blocks for a page path, ordered by position.
  *
  * Primary source: WordPress (a single ACF **Textarea** field `content_blocks`
- * on a Page whose slug follows `blocks-<path>`, e.g. "/" -> "blocks-home"). The
- * textarea holds a simple block syntax (see parseBlockSyntax). This works on the
- * FREE ACF tier — no Repeater/Flexible Content needed.
+ * on the Page whose slug equals the route, e.g. "/meseriasi" -> "meseriasi",
+ * "/" -> "home"). The same page can also hold normal Gutenberg text content; the
+ * ACF field just sits below it. The textarea holds a simple block syntax (see
+ * parseBlockSyntax). Works on the FREE ACF tier — no Repeater/Flexible Content.
  * Falls back to the Supabase `page_blocks` table when WordPress has nothing.
  * Returns [] on any failure so pages never break.
  */
@@ -51,10 +52,11 @@ export async function getPageBlocks(path: string): Promise<PageBlock[]> {
 
 /* ---------------------------------- WordPress (ACF free) --------------------------------- */
 
-/** "/" -> "blocks-home", "/meseriasi/electrician" -> "blocks-meseriasi-electrician". */
+/** Route -> WP page slug: "/" -> "home", "/meseriasi" -> "meseriasi",
+ *  "/meseriasi/electrician" -> "meseriasi-electrician". */
 function pathToWpSlug(path: string): string {
   const p = path.replace(/^\/+|\/+$/g, "");
-  return p === "" ? "blocks-home" : `blocks-${p.replace(/\//g, "-")}`;
+  return p === "" ? "home" : p.replace(/\//g, "-");
 }
 
 /** Split a line on its first "|" into [left, right] (both trimmed). */

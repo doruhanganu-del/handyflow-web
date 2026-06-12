@@ -28,19 +28,23 @@ Instalează **ACF** (versiunea gratuită din wp-admin → Plugins → Add New �
    câmpul nu apare în API-ul citit de site)
 5. Salvează (Save Changes).
 
-## Pas 3 — Creează o pagină per locație din site (convenția de slug)
-Pentru fiecare pagină pe care vrei blocuri, creezi în wp-admin → **Pages → Add New**
-o pagină cu slug `blocks-<path>`:
+## Pas 3 — Pagina WP (slug = ruta din site)
+Folosești **aceeași pagină** unde adaugi și textul (câmpul ACF apare în josul
+paginii). Slug-ul paginii WP este exact ruta din site, cu `/` înlocuit cu `-`:
 
-| Pagina site                                | Slug paginii WP (Permalink)                     |
-| ------------------------------------------ | ----------------------------------------------- |
-| `/` (homepage)                             | `blocks-home`                                   |
-| `/meseriasi/electrician`                   | `blocks-meseriasi-electrician`                  |
-| `/locatii-meseriasi/bucuresti-bucuresti`   | `blocks-locatii-meseriasi-bucuresti-bucuresti`  |
-| `/locatii-meseriasi/bucuresti-sectorul-4`  | `blocks-locatii-meseriasi-bucuresti-sectorul-4` |
+| Pagina site                                | Slug paginii WP (Permalink)                |
+| ------------------------------------------ | ------------------------------------------ |
+| `/` (homepage)                             | **`home`**                                 |
+| `/meseriasi`                               | `meseriasi`                                |
+| `/meseriasi/electrician`                   | `meseriasi-electrician`                    |
+| `/locatii-meseriasi`                       | `locatii-meseriasi`                        |
+| `/locatii-meseriasi/bucuresti-bucuresti`   | `locatii-meseriasi-bucuresti-bucuresti`    |
+| `/locatii-meseriasi/bucuresti-sectorul-4`  | `locatii-meseriasi-bucuresti-sectorul-4`   |
 
-> Titlul/conținutul paginii WP nu contează — site-ul citește doar câmpul ACF.
-> Poți pune titlul „Blocuri — Homepage" ca să le găsești ușor.
+> **Homepage:** ruta `/` nu are slug propriu, deci folosește o pagină cu slug
+> **`home`**. (Paginile `/meseriasi` și `/locatii-meseriasi` au deja text editabil
+> în WordPress pe slug-urile `meseriasi` / `locatii-meseriasi` — adaugi blocurile
+> tot acolo, în câmpul din josul paginii.)
 
 ## Pas 4 — Scrie blocurile în câmpul `Content Blocks`
 Fiecare bloc începe cu o linie `[tip] Titlu opțional`. Liniile de dedesubt (până la

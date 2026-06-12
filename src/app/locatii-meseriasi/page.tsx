@@ -4,6 +4,7 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SearchFilters } from "@/components/site/SearchFilters";
 import { WpContent } from "@/components/site/WpContent";
+import { PageBlocks } from "@/components/site/PageBlocks";
 import { getPopulatedLocalities } from "@/lib/locations";
 import { INDEX_TRADES } from "@/lib/trades";
 import { withSeoOverride } from "@/lib/seo-data";
@@ -81,6 +82,10 @@ export default async function LocatiiIndexPage() {
             ))}
           </div>
         )}
+
+        <div className="mt-12">
+          <PageBlocks path="/locatii-meseriasi" />
+        </div>
       </div>
 
       <WpContent slug="locatii-meseriasi" />

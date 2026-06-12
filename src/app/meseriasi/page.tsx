@@ -4,6 +4,7 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SearchFilters } from "@/components/site/SearchFilters";
 import { WpContent } from "@/components/site/WpContent";
+import { PageBlocks } from "@/components/site/PageBlocks";
 import { INDEX_TRADES } from "@/lib/trades";
 import { withSeoOverride } from "@/lib/seo-data";
 import { Wrench, ChevronRight } from "lucide-react";
@@ -56,6 +57,9 @@ export default function MeseriasiIndexPage() {
               <ChevronRight className="h-5 w-5 text-gray-300 group-hover:text-blue-500 flex-shrink-0" />
             </Link>
           ))}
+        </div>
+        <div className="mt-12">
+          <PageBlocks path="/meseriasi" />
         </div>
       </div>
 
