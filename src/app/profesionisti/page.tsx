@@ -82,12 +82,12 @@ export default function ProfessionalsPage() {
       {/* Hero */}
       <section className="px-4 py-16 sm:py-20 text-center">
         <div className="max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full px-4 py-1.5 text-sm font-medium mb-6">
+          <h1 className="inline-flex items-center gap-2 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full px-4 py-1.5 text-sm font-medium mb-6">
             <Wrench className="h-4 w-4" /> Pentru meseriași și profesioniști
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-gray-900 dark:text-white mb-6">
-            Mai mulți clienți. Mai puțină bătaie de cap.
           </h1>
+          <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-gray-900 dark:text-white mb-6">
+            Mai mulți clienți. Mai puțină bătaie de cap.
+          </h2>
           <p className="text-lg text-gray-600 dark:text-gray-400 mb-8 max-w-2xl mx-auto">
             Construiește-ți o prezență online profesională, fii găsit de clienți
             noi și gestionează-ți reputația — totul dintr-un singur loc.

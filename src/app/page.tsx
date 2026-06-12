@@ -31,13 +31,13 @@ export default function HomePage() {
       {/* Hero — intent selector */}
       <section className="px-4 pt-20 pb-16 text-center">
         <div className="max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full px-4 py-1.5 text-sm font-medium mb-6">
+          <h1 className="inline-flex items-center gap-2 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full px-4 py-1.5 text-sm font-medium mb-6">
             <Star className="h-4 w-4" /> Platforma #1 pentru meseriași din România
-          </div>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-gray-900 dark:text-white mb-6">
+          </h1>
+          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-gray-900 dark:text-white mb-6">
             Totul într-un singur loc pentru{" "}
             <span className="text-blue-600">meșterul modern</span>
-          </h1>
+          </h2>
           <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 mb-10 max-w-2xl mx-auto">
             Gestionează clienți, trimite oferte profesionale în PDF, urmărești proiecte și
             construiești-ți reputația online. Prima lună gratuită, fără card de credit.
