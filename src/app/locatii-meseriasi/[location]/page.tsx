@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/components/site/ProfileCard";
-import { locationSlug } from "@/lib/trades";
+import { locationSlug, slugify } from "@/lib/trades";
 import { JsonLd, breadcrumbSchema, itemListSchema, clampDesc, placeLabel } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
 import { MapPin } from "lucide-react";
@@ -40,6 +40,10 @@ async function fetchPros(location: string): Promise<DirectoryProfile[]> {
     .neq("display_name", "")
     .limit(1000);
   const profiles = (data ?? []) as unknown as DirectoryProfile[];
+  // The plain "București" page aggregates all sectors (match by county).
+  if (location === "bucuresti-bucuresti") {
+    return profiles.filter((p) => slugify(p.county ?? "") === "bucuresti");
+  }
   return profiles.filter((p) => locationSlug(p.county, p.city) === location);
 }
 

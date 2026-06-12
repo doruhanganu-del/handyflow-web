@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { locationSlug, locationLabel } from "@/lib/trades";
+import { locationSlug, locationLabel, slugify } from "@/lib/trades";
 
 export interface PopulatedLocality {
   slug: string;          // "judet-localitate"
@@ -41,6 +41,19 @@ export async function getPopulatedLocalities(): Promise<PopulatedLocality[]> {
         count: 1,
       });
   }
+  // Aggregate all Bucharest pros (any sector) under a single "București" entry,
+  // so the city page is discoverable even when pros only picked a sector.
+  const bucCount = rows.filter((r) => slugify(r.county ?? "") === "bucuresti").length;
+  if (bucCount > 0) {
+    map.set("bucuresti-bucuresti", {
+      slug: "bucuresti-bucuresti",
+      city: "București",
+      county: "București",
+      label: "București",
+      count: bucCount,
+    });
+  }
+
   return [...map.values()].sort(
     (a, b) => b.count - a.count || a.label.localeCompare(b.label)
   );
