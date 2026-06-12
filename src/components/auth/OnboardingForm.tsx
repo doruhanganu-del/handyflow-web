@@ -30,9 +30,10 @@ const STEPS = ["Profil", "Locație", "Preferințe"] as const;
 interface Props {
   userId: string;
   role: string;
+  initialTrades?: string[];
 }
 
-export function OnboardingForm({ userId, role }: Props) {
+export function OnboardingForm({ userId, role, initialTrades }: Props) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -42,7 +43,7 @@ export function OnboardingForm({ userId, role }: Props) {
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
-      trades: ["electrician"],
+      trades: initialTrades && initialTrades.length > 0 ? initialTrades : ["electrician"],
       country: "RO" as string,
       preferred_currency: "RON" as const,
       communication_tone: "dumneavoastra" as const,

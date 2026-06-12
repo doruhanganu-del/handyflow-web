@@ -25,6 +25,15 @@ export default async function OnboardingPage() {
 
   if (meta?.onboarding_completed) redirect(role === "client" ? "/mesaje" : "/dashboard");
 
+  // Carry the trades chosen at registration (stored in auth metadata) into onboarding.
+  const md = (user.user_metadata ?? {}) as { trade?: string; trades?: string[] };
+  const initialTrades =
+    Array.isArray(md.trades) && md.trades.length > 0
+      ? md.trades
+      : md.trade
+        ? [md.trade]
+        : ["electrician"];
+
   // Clients get a minimal form, prefilled with the name from registration.
   let initialName = "";
   if (role === "client") {
@@ -54,7 +63,7 @@ export default async function OnboardingPage() {
           {isClient ? (
             <ClientOnboardingForm userId={user.id} initialName={initialName} />
           ) : (
-            <OnboardingForm userId={user.id} role={role} />
+            <OnboardingForm userId={user.id} role={role} initialTrades={initialTrades} />
           )}
         </div>
         <div className="text-center mt-6">

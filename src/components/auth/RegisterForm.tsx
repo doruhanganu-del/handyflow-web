@@ -14,7 +14,7 @@ const schema = z.object({
   display_name: z.string().min(2, "Minim 2 caractere"),
   email: z.string().email("Email invalid"),
   password: z.string().min(8, "Minim 8 caractere"),
-  trade: z.string().optional(),
+  trades: z.array(z.string()),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -27,15 +27,19 @@ export function RegisterForm() {
   );
   const isProfessional = role === "professional";
 
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormData>({
+  const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting } } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { trade: "electrician" },
+    defaultValues: { trades: ["electrician"] },
   });
 
   const [serverError, setServerError] = useState<string | null>(null);
 
   const onSubmit = async (data: FormData) => {
     setServerError(null);
+    if (isProfessional && data.trades.length === 0) {
+      setServerError("Alege cel puțin o meserie.");
+      return;
+    }
     const supabase = createClient();
 
     const { error } = await supabase.auth.signUp({
@@ -45,7 +49,8 @@ export function RegisterForm() {
         data: {
           display_name: data.display_name,
           role,
-          trade: isProfessional ? data.trade : null,
+          trade: isProfessional ? data.trades[0] ?? null : null,
+          trades: isProfessional ? data.trades : null,
         },
         emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
@@ -102,19 +107,40 @@ export function RegisterForm() {
         {...register("password")}
       />
 
-      {/* Trade selector — only for professionals */}
+      {/* Trade selector — only for professionals (multiple allowed) */}
       {isProfessional && (
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Meseria ta</label>
-          <select
-            className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[44px]"
-            {...register("trade")}
-          >
-            {Object.entries(TRADE_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </select>
-          {errors.trade && <p className="text-xs text-red-500">{errors.trade.message}</p>}
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            Meserii <span className="text-gray-400 font-normal">(poți alege mai multe)</span>
+          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-0.5 max-h-56 overflow-y-auto rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 p-2">
+            {Object.entries(TRADE_LABELS).map(([value, label]) => {
+              const checked = (watch("trades") ?? []).includes(value);
+              return (
+                <label
+                  key={value}
+                  className="flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50 text-sm text-gray-700 dark:text-gray-200"
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => {
+                      const cur = watch("trades") ?? [];
+                      const next = cur.includes(value)
+                        ? cur.filter((t) => t !== value)
+                        : [...cur, value];
+                      setValue("trades", next, { shouldValidate: true });
+                    }}
+                    className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  />
+                  {label}
+                </label>
+              );
+            })}
+          </div>
+          {isProfessional && (watch("trades") ?? []).length === 0 && (
+            <p className="text-xs text-red-500">Alege cel puțin o meserie.</p>
+          )}
         </div>
       )}
 
