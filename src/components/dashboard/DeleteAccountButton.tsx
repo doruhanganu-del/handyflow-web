@@ -55,9 +55,18 @@ export function DeleteAccountButton() {
 
   return (
     <div className="rounded-xl border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20 p-4">
+      <p className="text-sm font-semibold text-red-700 dark:text-red-300 mb-2">
+        Ștergi definitiv contul HandyFlow. Această acțiune este <strong>ireversibilă</strong>.
+      </p>
+      <p className="text-sm text-red-700 dark:text-red-300 mb-1">Vei pierde:</p>
+      <ul className="list-disc pl-5 text-sm text-red-700 dark:text-red-300 space-y-0.5 mb-3">
+        <li>profilul public și listarea din director;</li>
+        <li>fotografiile, serviciile și certificările;</li>
+        <li>recenziile primite și conversațiile/mesajele;</li>
+        <li>orice istoric și date asociate contului.</li>
+      </ul>
       <p className="text-sm text-red-700 dark:text-red-300 mb-3">
-        Acțiune <strong>ireversibilă</strong>: îți ștergem definitiv contul, profilul, mesajele și toate datele.
-        Scrie <strong>STERGE</strong> pentru a confirma.
+        Dacă ai un abonament PRO activ, anulează-l întâi. Scrie <strong>STERGE</strong> pentru a confirma.
       </p>
       <input
         value={text}

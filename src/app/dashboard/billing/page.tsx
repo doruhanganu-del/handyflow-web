@@ -4,9 +4,11 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Star, CreditCard } from "lucide-react";
 import { SubscriptionBanner } from "@/components/dashboard/SubscriptionBanner";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function BillingPage() {
   const [loading, setLoading] = useState(false);
+  const [confirmCancel, setConfirmCancel] = useState(false);
 
   const manageSubscription = async () => {
     setLoading(true);
@@ -104,7 +106,7 @@ export default function BillingPage() {
                 (dacă l-ai cumpărat din aplicație).
               </p>
               <button
-                onClick={manageSubscription}
+                onClick={() => setConfirmCancel(true)}
                 disabled={loading}
                 className="inline-flex items-center justify-center min-h-[44px] px-5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 font-semibold rounded-xl transition-colors disabled:opacity-50"
               >
@@ -114,6 +116,33 @@ export default function BillingPage() {
           </div>
         </Card>
       </div>
+
+      <ConfirmDialog
+        open={confirmCancel}
+        title="Gestionează / Anulează abonamentul PRO"
+        confirmLabel="Continuă"
+        loading={loading}
+        onCancel={() => setConfirmCancel(false)}
+        onConfirm={() => {
+          setConfirmCancel(false);
+          manageSubscription();
+        }}
+      >
+        <p>
+          Te ducem în portalul de gestionare/anulare a abonamentului (Stripe pentru plata pe web, sau App Store /
+          Google Play dacă l-ai cumpărat din aplicație).
+        </p>
+        <p className="font-medium text-gray-800 dark:text-gray-200">
+          Dacă anulezi PRO, după expirarea perioadei deja plătite vei pierde:
+        </p>
+        <ul className="list-disc pl-5 space-y-1">
+          <li>promovarea în <strong>topul</strong> listei (vei apărea după meseriașii PRO);</li>
+          <li>afișarea și moderarea <strong>recenziilor</strong>;</li>
+          <li>accesul în <strong>aplicația mobilă</strong>;</li>
+          <li>fotografiile peste limita gratuită de <strong>3</strong>.</li>
+        </ul>
+        <p>Abonamentul rămâne activ până la finalul perioadei deja plătite.</p>
+      </ConfirmDialog>
     </div>
   );
 }
