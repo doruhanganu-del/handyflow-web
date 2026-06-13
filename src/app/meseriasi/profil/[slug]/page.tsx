@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { ReviewForm } from "@/components/site/ReviewForm";
 import { ProfileActions } from "@/components/site/ProfileActions";
 import { tradeLabel, locationSlug, locationLabel } from "@/lib/trades";
+import { getEntitlement } from "@/lib/entitlement";
 import { JsonLd, breadcrumbSchema, clampDesc } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
 import { MapPin, Phone, Star, Award, Paperclip, Briefcase, Users } from "lucide-react";
@@ -85,17 +86,20 @@ export default async function ProfilePublicPage({ params }: Props) {
   if (!profile) notFound();
 
   const supabase = await createClient();
-  const [photosRes, servicesRes, certsRes, reviewsRes] = await Promise.all([
+  const [photosRes, servicesRes, certsRes, reviewsRes, proEntitlement] = await Promise.all([
     supabase.from("work_photos").select("id, image_url, caption").eq("user_id", profile.user_id).order("sort_order"),
     supabase.from("services").select("id, name, description").eq("user_id", profile.user_id).order("sort_order"),
     supabase.from("certifications").select("id, title, issuer, file_url, issued_at").eq("user_id", profile.user_id).order("created_at", { ascending: false }),
     supabase.from("reviews").select("id, author_name, rating, comment, created_at").eq("professional_user_id", profile.user_id).eq("status", "approved").order("created_at", { ascending: false }),
+    getEntitlement(profile.user_id),
   ]);
 
   const photos = (photosRes.data ?? []) as { id: string; image_url: string; caption: string | null }[];
   const services = (servicesRes.data ?? []) as { id: string; name: string; description: string | null }[];
   const certs = (certsRes.data ?? []) as { id: string; title: string; issuer: string | null; file_url: string | null; issued_at: string | null }[];
-  const reviews = (reviewsRes.data ?? []) as Review[];
+  // Reviews are a PRO feature — hidden entirely for free pros.
+  const showReviews = proEntitlement.isPremium;
+  const reviews = showReviews ? ((reviewsRes.data ?? []) as Review[]) : [];
 
   // Viewer context (profiles stay public; these only gate chat/hire/review).
   const { data: { user: viewer } } = await supabase.auth.getUser();
@@ -320,7 +324,8 @@ export default async function ProfilePublicPage({ params }: Props) {
           </section>
         )}
 
-        {/* Recenzii */}
+        {/* Recenzii — funcție PRO; ascunse pentru meseriași free */}
+        {showReviews && (
         <section className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-8">
           <h2 className="font-bold text-gray-900 dark:text-white mb-4">
             Recenzii {reviews.length > 0 && <span className="text-gray-400 font-normal">({reviews.length})</span>}
@@ -363,6 +368,7 @@ export default async function ProfilePublicPage({ params }: Props) {
             )}
           </div>
         </section>
+        )}
 
         <div className="text-center">
           <p className="text-sm text-gray-400 dark:text-gray-500">
