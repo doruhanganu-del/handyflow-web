@@ -1,26 +1,22 @@
-import type { MetadataRoute } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getAllPostSlugs, getCategories } from "@/lib/wordpress";
 import { INDEX_TRADES, locationSlug } from "@/lib/trades";
 import { getPopulatedLocalities } from "@/lib/locations";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://www.handyflow.ro").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://www.handyflow.ro").replace(/\/$/, "");
 
-// Centralized sitemap index (/sitemap.xml) + child sitemaps (/sitemap/<id>.xml).
-export async function generateSitemaps() {
-  return [
-    { id: "main" },
-    { id: "trades" },
-    { id: "locations" },
-    { id: "profiles" },
-    { id: "blog" },
-  ];
+export interface SitemapEntry {
+  url: string;
+  lastModified?: Date;
+  changeFrequency?: string;
+  priority?: number;
 }
 
-export default async function sitemap({ id }: { id: Promise<string> }): Promise<MetadataRoute.Sitemap> {
-  const which = await id;
-  const now = new Date();
-  switch (which) {
+/** Child sitemaps that make up the index. */
+export const SITEMAP_IDS = ["main", "trades", "locations", "profiles", "blog"] as const;
+
+export async function sitemapEntries(id: string, now = new Date()): Promise<SitemapEntry[]> {
+  switch (id) {
     case "main": return mainRoutes(now);
     case "trades": return tradeRoutes(now);
     case "locations": return locationRoutes(now);
@@ -30,7 +26,7 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
   }
 }
 
-function mainRoutes(now: Date): MetadataRoute.Sitemap {
+function mainRoutes(now: Date): SitemapEntry[] {
   return [
     { url: SITE_URL, lastModified: now, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/meseriasi`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
@@ -44,28 +40,21 @@ function mainRoutes(now: Date): MetadataRoute.Sitemap {
   ];
 }
 
-function tradeRoutes(now: Date): MetadataRoute.Sitemap {
-  const trades: MetadataRoute.Sitemap = INDEX_TRADES.map((t) => ({
+function tradeRoutes(now: Date): SitemapEntry[] {
+  return INDEX_TRADES.map((t) => ({
     url: `${SITE_URL}/meseriasi/${t.slug}`,
     lastModified: now,
     changeFrequency: "weekly",
     priority: 0.7,
   }));
-  return trades;
 }
 
-async function locationRoutes(now: Date): Promise<MetadataRoute.Sitemap> {
-  // /locatii-meseriasi/<loc> + /meseriasi/<trade>/<loc> derived from public profiles.
-  const routes: MetadataRoute.Sitemap = [];
+async function locationRoutes(now: Date): Promise<SitemapEntry[]> {
+  const routes: SitemapEntry[] = [];
   try {
     const locs = await getPopulatedLocalities();
     for (const l of locs) {
-      routes.push({
-        url: `${SITE_URL}/locatii-meseriasi/${l.slug}`,
-        lastModified: now,
-        changeFrequency: "weekly",
-        priority: 0.6,
-      });
+      routes.push({ url: `${SITE_URL}/locatii-meseriasi/${l.slug}`, lastModified: now, changeFrequency: "weekly", priority: 0.6 });
     }
   } catch { /* skip */ }
 
@@ -85,21 +74,15 @@ async function locationRoutes(now: Date): Promise<MetadataRoute.Sitemap> {
       const key = `${p.trade}/${loc}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      routes.push({
-        url: `${SITE_URL}/meseriasi/${key}`,
-        lastModified: now,
-        changeFrequency: "weekly",
-        priority: 0.6,
-      });
+      routes.push({ url: `${SITE_URL}/meseriasi/${key}`, lastModified: now, changeFrequency: "weekly", priority: 0.6 });
     }
   } catch { /* skip */ }
 
   return routes;
 }
 
-async function profileRoutes(now: Date): Promise<MetadataRoute.Sitemap> {
-  const routes: MetadataRoute.Sitemap = [];
-  // Registered professionals.
+async function profileRoutes(now: Date): Promise<SitemapEntry[]> {
+  const routes: SitemapEntry[] = [];
   try {
     const supabase = await createClient();
     const { data } = await supabase
@@ -111,16 +94,10 @@ async function profileRoutes(now: Date): Promise<MetadataRoute.Sitemap> {
     const rows = (data ?? []) as { slug: string | null; updated_at: string | null }[];
     for (const p of rows) {
       if (!p.slug) continue;
-      routes.push({
-        url: `${SITE_URL}/meseriasi/profil/${p.slug}`,
-        lastModified: p.updated_at ? new Date(p.updated_at) : now,
-        changeFrequency: "weekly",
-        priority: 0.6,
-      });
+      routes.push({ url: `${SITE_URL}/meseriasi/profil/${p.slug}`, lastModified: p.updated_at ? new Date(p.updated_at) : now, changeFrequency: "weekly", priority: 0.6 });
     }
   } catch { /* skip */ }
 
-  // Unclaimed OSM business listings.
   try {
     const supabase = await createClient();
     const { data } = await supabase
@@ -131,41 +108,26 @@ async function profileRoutes(now: Date): Promise<MetadataRoute.Sitemap> {
     const rows = (data ?? []) as { slug: string | null; updated_at: string | null }[];
     for (const l of rows) {
       if (!l.slug) continue;
-      routes.push({
-        url: `${SITE_URL}/meseriasi/firma/${l.slug}`,
-        lastModified: l.updated_at ? new Date(l.updated_at) : now,
-        changeFrequency: "monthly",
-        priority: 0.4,
-      });
+      routes.push({ url: `${SITE_URL}/meseriasi/firma/${l.slug}`, lastModified: l.updated_at ? new Date(l.updated_at) : now, changeFrequency: "monthly", priority: 0.4 });
     }
   } catch { /* skip */ }
 
   return routes;
 }
 
-async function blogRoutes(now: Date): Promise<MetadataRoute.Sitemap> {
-  const routes: MetadataRoute.Sitemap = [];
+async function blogRoutes(now: Date): Promise<SitemapEntry[]> {
+  const routes: SitemapEntry[] = [];
   try {
     const slugs = await getAllPostSlugs();
     for (const { slug, modified } of slugs) {
-      routes.push({
-        url: `${SITE_URL}/blog/${slug}`,
-        lastModified: new Date(modified),
-        changeFrequency: "monthly",
-        priority: 0.5,
-      });
+      routes.push({ url: `${SITE_URL}/blog/${slug}`, lastModified: new Date(modified), changeFrequency: "monthly", priority: 0.5 });
     }
   } catch { /* skip */ }
 
   try {
     const cats = await getCategories();
     for (const c of cats) {
-      routes.push({
-        url: `${SITE_URL}/blog?categorie=${c.slug}`,
-        lastModified: now,
-        changeFrequency: "weekly",
-        priority: 0.4,
-      });
+      routes.push({ url: `${SITE_URL}/blog?categorie=${c.slug}`, lastModified: now, changeFrequency: "weekly", priority: 0.4 });
     }
   } catch { /* skip */ }
 
