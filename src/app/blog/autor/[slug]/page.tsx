@@ -9,6 +9,9 @@ import { getAuthorBySlug, getPosts } from "@/lib/wordpress";
 import { JsonLd, breadcrumbSchema, clampDesc, SITE_URL } from "@/lib/seo";
 import { CalendarDays } from "lucide-react";
 
+// Render per request so hidden/removed authors always resolve to 404 (no stale ISR cache).
+export const dynamic = "force-dynamic";
+
 interface Props {
   params: Promise<{ slug: string }>;
 }
