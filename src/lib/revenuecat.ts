@@ -45,6 +45,7 @@ interface RCEntitlement {
 interface RCSubscription {
   store?: string; // "app_store" | "play_store" | "stripe" | "rc_billing" | ...
   expires_date?: string | null;
+  unsubscribe_detected_at?: string | null; // set once the user cancelled (won't renew)
 }
 
 interface RCSubscriberResponse {
@@ -57,6 +58,8 @@ interface RCSubscriberResponse {
 
 export interface ManagementInfo {
   active: boolean;
+  /** Active AND still auto-renewing (i.e. not yet cancelled) — recurring billing in effect. */
+  willRenew: boolean;
   managementUrl: string | null;
   store: string | null; // where the active subscription lives
   expiresDate: string | null;
@@ -69,7 +72,7 @@ export interface ManagementInfo {
  * for web (Stripe / RevenueCat Billing) it points to the billing portal.
  */
 export async function getManagementInfo(appUserId: string): Promise<ManagementInfo> {
-  const empty: ManagementInfo = { active: false, managementUrl: null, store: null, expiresDate: null };
+  const empty: ManagementInfo = { active: false, willRenew: false, managementUrl: null, store: null, expiresDate: null };
   if (!SECRET_API_KEY) return empty;
 
   const res = await fetch(
@@ -85,12 +88,14 @@ export async function getManagementInfo(appUserId: string): Promise<ManagementIn
   const ent = sub.entitlements?.[ENTITLEMENT_ID];
   const active = ent ? !ent.expires_date || new Date(ent.expires_date).getTime() > Date.now() : false;
   const prod = ent?.product_identifier;
-  const store = (prod && sub.subscriptions?.[prod]?.store) || null;
+  const activeSub = prod ? sub.subscriptions?.[prod] : undefined;
+  const willRenew = active && !!activeSub && !activeSub.unsubscribe_detected_at;
 
   return {
     active,
+    willRenew,
     managementUrl: sub.management_url ?? null,
-    store,
+    store: activeSub?.store ?? null,
     expiresDate: ent?.expires_date ?? null,
   };
 }

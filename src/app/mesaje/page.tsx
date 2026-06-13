@@ -1,7 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { MessageCircle, ChevronRight } from "lucide-react";
+import { MessageCircle, ChevronRight, AlertTriangle } from "lucide-react";
+import { DeleteAccountButton } from "@/components/dashboard/DeleteAccountButton";
 
 interface Conversation {
   id: string;
@@ -70,6 +71,17 @@ export default async function MesajePage() {
           })}
         </ul>
       )}
+
+      <section className="mt-12 pt-6 border-t border-gray-200 dark:border-gray-700">
+        <div className="flex items-center gap-2 mb-2">
+          <AlertTriangle className="h-4 w-4 text-red-500" />
+          <h2 className="font-semibold text-gray-900 dark:text-white text-sm">Șterge contul</h2>
+        </div>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          Îți ștergem definitiv contul și toate datele (mesaje, recenzii). Acțiunea este ireversibilă.
+        </p>
+        <DeleteAccountButton />
+      </section>
     </div>
   );
 }

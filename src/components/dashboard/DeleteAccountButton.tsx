@@ -12,13 +12,27 @@ export function DeleteAccountButton() {
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [manageUrl, setManageUrl] = useState<string | null>(null);
 
   const handleDelete = async () => {
     setLoading(true);
     setError(null);
+    setManageUrl(null);
     const res = await fetch("/api/account/delete", { method: "POST" });
+    if (res.status === 409) {
+      // Active PRO subscription — must cancel first.
+      const data = await res.json().catch(() => ({}));
+      setManageUrl(data.managementUrl ?? null);
+      setError("Ai un abonament PRO activ. Anulează-l întâi, apoi revino și șterge contul.");
+      setLoading(false);
+      return;
+    }
     if (!res.ok) {
-      setError("Ștergerea a eșuat. Încearcă din nou sau contactează-ne.");
+      setError(
+        res.status === 503
+          ? "Nu putem verifica abonamentul acum. Încearcă din nou în câteva minute."
+          : "Ștergerea a eșuat. Încearcă din nou sau contactează-ne."
+      );
       setLoading(false);
       return;
     }
@@ -52,6 +66,14 @@ export function DeleteAccountButton() {
         className="w-full mb-3 rounded-lg border border-red-300 dark:border-red-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
       />
       {error && <p className="text-xs text-red-600 mb-2">{error}</p>}
+      {manageUrl && (
+        <a
+          href={manageUrl}
+          className="inline-flex items-center justify-center min-h-[44px] px-5 mb-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
+        >
+          Anulează abonamentul PRO →
+        </a>
+      )}
       <div className="flex gap-2">
         <button
           type="button"

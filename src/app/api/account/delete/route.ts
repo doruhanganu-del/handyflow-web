@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createAdmin } from "@supabase/supabase-js";
+import { getManagementInfo } from "@/lib/revenuecat";
 
 const admin = createAdmin(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -16,6 +17,28 @@ export async function POST() {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const uid = user.id;
+
+  // Block deletion while a PRO subscription is still auto-renewing — the user must
+  // cancel first, otherwise they'd keep being billed after the account is gone.
+  // Only hit RevenueCat if the user is flagged paid (skips clients / free users).
+  const [{ data: m }, { data: p }] = await Promise.all([
+    admin.from("user_meta").select("is_pro").eq("user_id", uid).maybeSingle(),
+    admin.from("profiles").select("is_premium").eq("id", uid).maybeSingle(),
+  ]);
+  if ((m as { is_pro?: boolean } | null)?.is_pro || (p as { is_premium?: boolean } | null)?.is_premium) {
+    try {
+      const info = await getManagementInfo(uid);
+      if (info.willRenew) {
+        return NextResponse.json(
+          { error: "cancel_first", managementUrl: info.managementUrl, store: info.store },
+          { status: 409 }
+        );
+      }
+    } catch {
+      // RevenueCat unreachable: fail safe — don't delete (avoid orphaned billing).
+      return NextResponse.json({ error: "billing_check_failed" }, { status: 503 });
+    }
+  }
 
   // Best-effort cleanup across every user-keyed table (children first).
   const both = `client_user_id.eq.${uid},professional_user_id.eq.${uid}`;
