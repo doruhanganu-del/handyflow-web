@@ -6,9 +6,9 @@ import "./globals.css";
 
 const inter = Inter({ subsets: ["latin", "latin-ext"] });
 
-// Analytics IDs come from env (set in Vercel). Tags render only when present.
+// GTM id comes from env (set in Vercel). GA4 is configured INSIDE GTM, so there
+// is no separate gtag here (avoids double-counting). Tag renders only when set.
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://handyflow.ro"),
@@ -36,21 +36,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={[organizationSchema(), websiteSchema()]} />
         {children}
 
-        {/* Google Tag Manager */}
+        {/* Google Tag Manager (GA4 lives inside GTM) */}
         {GTM_ID && (
           <Script id="gtm" strategy="afterInteractive">
             {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`}
           </Script>
-        )}
-
-        {/* Google Analytics 4 (optional — leave NEXT_PUBLIC_GA_ID unset if you track GA4 inside GTM) */}
-        {GA_ID && (
-          <>
-            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
-            <Script id="ga4" strategy="afterInteractive">
-              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`}
-            </Script>
-          </>
         )}
       </body>
     </html>
