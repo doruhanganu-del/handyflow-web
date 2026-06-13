@@ -10,6 +10,8 @@ import { getPageHtml } from "@/lib/wordpress";
 import { JsonLd, breadcrumbSchema, itemListSchema, clampDesc } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
 import { PageBlocks } from "@/components/site/PageBlocks";
+import { ListingCard } from "@/components/site/ListingCard";
+import { getListingsByTrade } from "@/lib/listings";
 import { MapPin } from "lucide-react";
 
 interface Props {
@@ -45,7 +47,10 @@ export default async function TradePage({ params }: Props) {
   if (!isValidTradeSlug(trade)) notFound();
 
   const label = tradeLabel(trade);
-  const profiles = await fetchTradeProfiles(trade);
+  const [profiles, listings] = await Promise.all([
+    fetchTradeProfiles(trade),
+    getListingsByTrade(trade),
+  ]);
   // Optional per-trade editable content, managed in WordPress (Page slug "meseriasi-<trade>").
   const intro = await getPageHtml(`meseriasi-${trade}`);
 
@@ -129,6 +134,22 @@ export default async function TradePage({ params }: Props) {
               <ProfileCard key={p.id} p={p} />
             ))}
           </div>
+        )}
+
+        {listings.length > 0 && (
+          <section className="mt-14">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+              Alte firme {label.toLowerCase()} <span className="text-gray-400 font-normal">(neconfirmate)</span>
+            </h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-4">
+              Listări din surse publice deschise (OpenStreetMap). Ești tu? Revendică-ți profilul gratuit.
+            </p>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {listings.map((l) => (
+                <ListingCard key={l.id} l={l} />
+              ))}
+            </div>
+          </section>
         )}
 
         <div className="mt-12">

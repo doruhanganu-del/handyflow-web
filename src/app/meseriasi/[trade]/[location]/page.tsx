@@ -8,6 +8,8 @@ import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/comp
 import { isValidTradeSlug, tradeLabel, locationSlug, locationLabel } from "@/lib/trades";
 import { JsonLd, breadcrumbSchema, itemListSchema, clampDesc } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
+import { ListingCard } from "@/components/site/ListingCard";
+import { getListingsByTradeLocation } from "@/lib/listings";
 
 interface Props {
   params: Promise<{ trade: string; location: string }>;
@@ -55,6 +57,8 @@ export default async function TradeLocationPage({ params }: Props) {
   // Avoid thin/empty indexable pages.
   if (matched.length === 0) notFound();
 
+  const listings = await getListingsByTradeLocation(trade, location);
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
       <SiteNav />
@@ -95,6 +99,23 @@ export default async function TradeLocationPage({ params }: Props) {
             <ProfileCard key={p.id} p={p} />
           ))}
         </div>
+
+        {listings.length > 0 && (
+          <section className="mt-14">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+              Alte firme {tLabel.toLowerCase()} în {label}{" "}
+              <span className="text-gray-400 font-normal">(neconfirmate)</span>
+            </h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-4">
+              Listări din surse publice deschise (OpenStreetMap). Ești tu? Revendică-ți profilul gratuit.
+            </p>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {listings.map((l) => (
+                <ListingCard key={l.id} l={l} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
       <SiteFooter />
     </div>

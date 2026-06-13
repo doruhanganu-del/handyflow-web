@@ -9,6 +9,8 @@ import { locationSlug, slugify } from "@/lib/trades";
 import { JsonLd, breadcrumbSchema, itemListSchema, clampDesc, placeLabel } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
 import { PageBlocks } from "@/components/site/PageBlocks";
+import { ListingCard } from "@/components/site/ListingCard";
+import { getListingsByLocation } from "@/lib/listings";
 import { MapPin } from "lucide-react";
 
 interface Props {
@@ -72,10 +74,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function LocalityPage({ params }: Props) {
   const { location } = await params;
-  const [loc, pros] = await Promise.all([getLocality(location), fetchPros(location)]);
+  const [loc, pros, listings] = await Promise.all([
+    getLocality(location),
+    fetchPros(location),
+    getListingsByLocation(location),
+  ]);
 
-  // 404 only if it is neither a known locality nor has any matching pros.
-  if (!loc && pros.length === 0) notFound();
+  // 404 only if it is neither a known locality nor has any matching pros/listings.
+  if (!loc && pros.length === 0 && listings.length === 0) notFound();
 
   const { name, where } = resolveName(loc, pros);
 
@@ -129,6 +135,22 @@ export default async function LocalityPage({ params }: Props) {
               <ProfileCard key={p.id} p={p} />
             ))}
           </div>
+        )}
+
+        {listings.length > 0 && (
+          <section className="mt-14">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+              Alte firme din {name} <span className="text-gray-400 font-normal">(neconfirmate)</span>
+            </h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-4">
+              Listări din surse publice deschise (OpenStreetMap). Ești tu? Revendică-ți profilul gratuit.
+            </p>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {listings.map((l) => (
+                <ListingCard key={l.id} l={l} />
+              ))}
+            </div>
+          </section>
         )}
 
         <div className="mt-12">
