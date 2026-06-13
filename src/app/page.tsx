@@ -35,12 +35,10 @@ export default function HomePage() {
             <Star className="h-4 w-4" /> Platforma #1 pentru meseriași din România
           </h1>
           <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-gray-900 dark:text-white mb-6">
-            Totul într-un singur loc pentru{" "}
-            <span className="text-blue-600">meșterul modern</span>
+            Găsește <span className="text-blue-600">meseriași de încredere</span>
           </h2>
           <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 mb-10 max-w-2xl mx-auto">
-            Gestionează clienți, trimite oferte profesionale în PDF, urmărești proiecte și
-            construiești-ți reputația online. Prima lună gratuită, fără card de credit.
+            Electricieni, instalatori, constructori și alți specialiști verificați, lângă tine.
           </p>
 
           <div className="grid sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
