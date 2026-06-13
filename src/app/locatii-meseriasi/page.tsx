@@ -57,7 +57,8 @@ export default async function LocatiiIndexPage() {
             Meseriași pe localități
           </h1>
           <p className="text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">
-            Alege localitatea ta și descoperă specialiștii disponibili în zona ta.
+            Caută meseriași din România după localitate pe HandyFlow. Răsfoiește orașele și sectoarele și descoperă
+            specialiștii verificați disponibili în zona ta.
           </p>
         </header>
 

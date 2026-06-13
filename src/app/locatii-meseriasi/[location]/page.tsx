@@ -116,9 +116,12 @@ export default async function LocalityPage({ params }: Props) {
           </h1>
           <p className="text-gray-500 dark:text-gray-400">
             {pros.length > 0
-              ? `${pros.length} specialist(i) în ${where}.`
-              : `Încă nu avem meseriași listați în ${where}.`}
+              ? `Meseriași verificați din ${where} pe HandyFlow. Vezi profiluri, recenzii și date de contact și găsește rapid specialistul potrivit în zona ta.`
+              : `Încă nu avem meseriași listați în ${where}. Fii primul specialist din zonă pe HandyFlow.`}
           </p>
+          {pros.length > 0 && (
+            <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">{pros.length} specialist(i) în {where}.</p>
+          )}
         </header>
 
         {pros.length === 0 ? (

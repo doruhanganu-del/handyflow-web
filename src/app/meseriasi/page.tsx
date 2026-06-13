@@ -45,7 +45,8 @@ export default function MeseriasiIndexPage() {
             Găsește un meseriaș
           </h1>
           <p className="text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">
-            Alege meseria de care ai nevoie și descoperă specialiști din zona ta.
+            Directorul HandyFlow de meseriași verificați din România: electricieni, instalatori, constructori, zugravi și
+            alți specialiști. Alege meseria și găsește rapid profesionistul potrivit în orașul tău.
           </p>
         </header>
 

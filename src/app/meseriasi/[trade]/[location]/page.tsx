@@ -92,8 +92,10 @@ export default async function TradeLocationPage({ params }: Props) {
             {tLabel} în {label}
           </h1>
           <p className="text-gray-500 dark:text-gray-400">
-            {matched.length} specialist(i) în zona ta.
+            {tLabel} din {label} pe HandyFlow. Profiluri verificate, recenzii și contact direct — găsește specialistul
+            potrivit aproape de tine.
           </p>
+          <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">{matched.length} specialist(i) în zona ta.</p>
         </header>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">

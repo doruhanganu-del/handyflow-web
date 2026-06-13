@@ -91,10 +91,12 @@ export default async function TradePage({ params }: Props) {
             {label} în România
           </h1>
           <p className="text-gray-500 dark:text-gray-400">
-            {profiles.length > 0
-              ? `${profiles.length} specialist(i) disponibili.`
-              : "Încă nu avem specialiști listați pentru această meserie."}
+            {label} verificați din România pe HandyFlow. Vezi profiluri, recenzii și date de contact și alege
+            specialistul potrivit pentru lucrarea ta.
           </p>
+          {profiles.length > 0 && (
+            <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">{profiles.length} specialist(i) disponibili.</p>
+          )}
         </header>
 
         {intro && (
