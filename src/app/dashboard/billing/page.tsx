@@ -1,10 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { Star, Zap, CreditCard, AlertTriangle } from "lucide-react";
-import { DeleteAccountButton } from "@/components/dashboard/DeleteAccountButton";
+import { Star, CreditCard } from "lucide-react";
 import { SubscriptionBanner } from "@/components/dashboard/SubscriptionBanner";
 
 export default function BillingPage() {
@@ -47,17 +45,6 @@ export default function BillingPage() {
     }
   };
 
-  const activateTrial = async () => {
-    setLoading(true);
-    const res = await fetch("/api/trial", { method: "POST" });
-    const data = await res.json();
-    if (data.success) window.location.href = "/dashboard";
-    else {
-      alert(data.error === "Trial already used" ? "Trial-ul a fost deja activat." : "Eroare. Încearcă din nou.");
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="p-6 lg:p-8 max-w-2xl">
       <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Abonament</h1>
@@ -68,24 +55,6 @@ export default function BillingPage() {
       <SubscriptionBanner />
 
       <div className="flex flex-col gap-5">
-        {/* Trial */}
-        <Card className="border-green-200 dark:border-green-700 bg-green-50 dark:bg-green-900/20">
-          <div className="flex items-start gap-4">
-            <div className="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/40 flex items-center justify-center flex-shrink-0">
-              <Zap className="h-5 w-5 text-green-600" />
-            </div>
-            <div className="flex-1">
-              <h2 className="font-bold text-green-800 dark:text-green-200">Trial Gratuit — 30 de zile</h2>
-              <p className="text-sm text-green-600 dark:text-green-400 mt-1 mb-4">
-                Acces nelimitat la toate funcțiile. Fără card de credit. Se poate anula oricând.
-              </p>
-              <Button onClick={activateTrial} loading={loading} className="bg-green-600 hover:bg-green-700">
-                Activează trial gratuit
-              </Button>
-            </div>
-          </div>
-        </Card>
-
         {/* Premium */}
         <Card>
           <div className="flex items-start gap-4">
@@ -141,23 +110,6 @@ export default function BillingPage() {
               >
                 Gestionează / Anulează PRO
               </button>
-            </div>
-          </div>
-        </Card>
-
-        {/* Danger zone */}
-        <Card className="border-red-200 dark:border-red-800">
-          <div className="flex items-start gap-4">
-            <div className="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center flex-shrink-0">
-              <AlertTriangle className="h-5 w-5 text-red-600" />
-            </div>
-            <div className="flex-1">
-              <h2 className="font-bold text-gray-900 dark:text-white mb-1">Șterge contul</h2>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-                Îți ștergem definitiv contul și toate datele (profil, mesaje, recenzii). Anulează-ți întâi abonamentul
-                activ. Acțiunea este ireversibilă.
-              </p>
-              <DeleteAccountButton />
             </div>
           </div>
         </Card>

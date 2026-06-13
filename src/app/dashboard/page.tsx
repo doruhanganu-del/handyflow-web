@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 import { getEntitlement } from "@/lib/entitlement";
 import { SubscriptionBanner } from "@/components/dashboard/SubscriptionBanner";
+import { DeleteAccountButton } from "@/components/dashboard/DeleteAccountButton";
 import Link from "next/link";
 import {
   User, Images, Briefcase, Award, MessageSquareQuote,
-  ExternalLink, ArrowRight, Smartphone,
+  ExternalLink, ArrowRight, Smartphone, AlertTriangle,
 } from "lucide-react";
 
 export default async function DashboardPage() {
@@ -116,6 +117,23 @@ export default async function DashboardPage() {
               Gestionarea clienților, a ofertelor și a prețarului se face în aplicația mobilă HandyFlow.
               Abonamentul tău (Premium pe site = PRO în aplicație) este același pe ambele.
             </p>
+          </div>
+        </div>
+      </Card>
+
+      {/* Danger zone */}
+      <Card className="border-red-200 dark:border-red-800">
+        <div className="flex items-start gap-4">
+          <div className="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center flex-shrink-0">
+            <AlertTriangle className="h-5 w-5 text-red-600" />
+          </div>
+          <div className="flex-1">
+            <h2 className="font-bold text-gray-900 dark:text-white mb-1">Șterge contul</h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+              Îți ștergem definitiv contul și toate datele (profil, mesaje, recenzii). Anulează-ți întâi abonamentul
+              activ. Acțiunea este ireversibilă.
+            </p>
+            <DeleteAccountButton />
           </div>
         </div>
       </Card>

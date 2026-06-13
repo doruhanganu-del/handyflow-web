@@ -4,6 +4,7 @@ import { getEntitlement } from "@/lib/entitlement";
 import { PhotoManager } from "@/components/dashboard/PhotoManager";
 
 const MAX_FREE_PHOTOS = 3;
+const MAX_PREMIUM_PHOTOS = 10;
 
 export default async function PhotosPage() {
   const supabase = await createClient();
@@ -29,7 +30,7 @@ export default async function PhotosPage() {
         userId={user.id}
         initialPhotos={photos ?? []}
         isPremium={entitlement.isPremium}
-        maxFree={MAX_FREE_PHOTOS}
+        limit={entitlement.isPremium ? MAX_PREMIUM_PHOTOS : MAX_FREE_PHOTOS}
       />
     </div>
   );

@@ -28,28 +28,32 @@ export function PhotoManager({
   userId,
   initialPhotos,
   isPremium,
-  maxFree,
+  limit,
 }: {
   userId: string;
   initialPhotos: WorkPhoto[];
   isPremium: boolean;
-  maxFree: number;
+  limit: number;
 }) {
   const [photos, setPhotos] = useState<WorkPhoto[]>(initialPhotos);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const atLimit = !isPremium && photos.length >= maxFree;
+  const atLimit = photos.length >= limit;
 
   async function handleFiles(files: FileList | null) {
     if (!files || files.length === 0) return;
     setError(null);
 
     const supabase = createClient();
-    const allowed = isPremium ? files.length : Math.max(0, maxFree - photos.length);
+    const allowed = Math.max(0, limit - photos.length);
     if (allowed <= 0) {
-      setError(`Planul gratuit permite ${maxFree} fotografii. Treci la Premium pentru fotografii nelimitate.`);
+      setError(
+        isPremium
+          ? `Ai atins limita de ${limit} fotografii.`
+          : `Planul gratuit permite ${limit} fotografii. Treci la Premium pentru mai multe.`
+      );
       return;
     }
 
@@ -102,9 +106,7 @@ export function PhotoManager({
           <div>
             <h2 className="font-bold text-gray-900 dark:text-white">Fotografii lucrări</h2>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              {isPremium
-                ? "Fotografii nelimitate (Premium)."
-                : `Plan gratuit: ${photos.length}/${maxFree} fotografii.`}
+              {isPremium ? "Premium" : "Plan gratuit"}: {photos.length}/{limit} fotografii.
             </p>
           </div>
           <input
@@ -126,16 +128,22 @@ export function PhotoManager({
 
         {error && <p className="text-sm text-red-600 dark:text-red-400 mb-4">{error}</p>}
 
-        {atLimit && (
+        {atLimit && !isPremium && (
           <div className="flex items-center gap-3 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900/40 p-4 mb-4">
             <Lock className="h-5 w-5 text-blue-600 flex-shrink-0" />
             <p className="text-sm text-gray-700 dark:text-gray-300">
-              Ai atins limita gratuită.{" "}
+              Ai atins limita de {limit} fotografii a planului gratuit.{" "}
               <Link href="/dashboard/billing" className="font-semibold text-blue-600 hover:underline">
                 Treci la Premium
               </Link>{" "}
-              pentru fotografii nelimitate.
+              pentru până la 10 fotografii.
             </p>
+          </div>
+        )}
+        {atLimit && isPremium && (
+          <div className="flex items-center gap-3 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-4 mb-4">
+            <Lock className="h-5 w-5 text-gray-500 flex-shrink-0" />
+            <p className="text-sm text-gray-700 dark:text-gray-300">Ai atins limita de {limit} fotografii.</p>
           </div>
         )}
 
