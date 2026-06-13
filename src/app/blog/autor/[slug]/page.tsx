@@ -23,7 +23,7 @@ function formatDate(iso: string): string {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const author = await getAuthorBySlug(slug);
-  if (!author) return { title: "Autor — HandyFlow" };
+  if (!author) return { title: "Pagină negăsită - HandyFlow", robots: { index: false, follow: false } };
   return {
     title: `${author.name} - Autor pe blogul HandyFlow`,
     description: clampDesc(
