@@ -17,6 +17,8 @@ export interface DirectoryListing {
  *  labelled as unconfirmed, with a CTA for the owner to claim it. */
 export function ListingCard({ l }: { l: DirectoryListing }) {
   const where = [l.city, l.county].filter(Boolean).join(", ");
+  // Keep only the first number so the tel: link dials directly.
+  const phone = l.phone ? l.phone.split(/[;,/]/)[0].trim() : null;
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl border border-dashed border-gray-300 dark:border-gray-600 p-5 flex flex-col">
       <h3 className="font-semibold text-gray-900 dark:text-white">{l.name}</h3>
@@ -27,13 +29,13 @@ export function ListingCard({ l }: { l: DirectoryListing }) {
         </div>
       )}
 
-      {l.phone && (
+      {phone && (
         <div className="mt-3">
           <a
-            href={`tel:${l.phone}`}
+            href={`tel:${phone.replace(/\s+/g, "")}`}
             className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:border-blue-400"
           >
-            <Phone className="h-4 w-4" /> {l.phone}
+            <Phone className="h-4 w-4" /> {phone}
           </a>
         </div>
       )}

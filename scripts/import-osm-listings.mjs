@@ -51,6 +51,13 @@ function slugify(s) {
 
 const rank = (t) => (t === "municipiu" ? 0 : t === "oras" ? 1 : 2);
 
+/** OSM phone tags can list several numbers (";"/","/"/"); keep only the first. */
+function firstPhone(v) {
+  if (!v) return null;
+  const first = String(v).split(/[;,/]/)[0].trim();
+  return first || null;
+}
+
 async function loadLocalities() {
   const map = new Map();
   let from = 0;
@@ -126,7 +133,7 @@ for (const e of elements) {
     city,
     county,
     location_slug,
-    phone: t.phone || t["contact:phone"] || null,
+    phone: firstPhone(t.phone || t["contact:phone"]),
     website: t.website || t["contact:website"] || null,
     lat: e.lat ?? e.center?.lat ?? null,
     lng: e.lon ?? e.center?.lon ?? null,
