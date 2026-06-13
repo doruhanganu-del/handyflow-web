@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Star, Zap, CreditCard, AlertTriangle } from "lucide-react";
 import { DeleteAccountButton } from "@/components/dashboard/DeleteAccountButton";
+import { SubscriptionBanner } from "@/components/dashboard/SubscriptionBanner";
 
 export default function BillingPage() {
   const [loading, setLoading] = useState(false);
@@ -60,9 +61,11 @@ export default function BillingPage() {
   return (
     <div className="p-6 lg:p-8 max-w-2xl">
       <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Abonament</h1>
-      <p className="text-gray-500 dark:text-gray-400 text-sm mb-8">
+      <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">
         Gestionează abonamentul tău HandyFlow Premium. Un singur abonament — activ și pe site, și în aplicația mobilă.
       </p>
+
+      <SubscriptionBanner />
 
       <div className="flex flex-col gap-5">
         {/* Trial */}
