@@ -3,12 +3,33 @@ import { useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { Star, Zap, CreditCard } from "lucide-react";
-
-const MANAGE_URL = process.env.NEXT_PUBLIC_REVENUECAT_CUSTOMER_PORTAL;
+import { Star, Zap, CreditCard, AlertTriangle } from "lucide-react";
+import { DeleteAccountButton } from "@/components/dashboard/DeleteAccountButton";
 
 export default function BillingPage() {
   const [loading, setLoading] = useState(false);
+
+  const manageSubscription = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/revenuecat/manage", { method: "POST" });
+      const data = await res.json();
+      if (data.managementUrl) {
+        window.location.href = data.managementUrl;
+        return;
+      }
+      if (!data.active) {
+        alert("Nu ai un abonament activ de anulat.");
+      } else {
+        alert(
+          "Abonamentul este gestionat din magazinul din care l-ai cumpărat (App Store / Google Play). Anulează-l din setările de abonamente ale magazinului."
+        );
+      }
+    } catch {
+      alert("Eroare. Încearcă din nou.");
+    }
+    setLoading(false);
+  };
 
   const startCheckout = async (currency: "RON" | "EUR" | "GBP") => {
     setLoading(true);
@@ -104,24 +125,36 @@ export default function BillingPage() {
               <CreditCard className="h-5 w-5 text-gray-600 dark:text-gray-400" />
             </div>
             <div className="flex-1">
-              <h2 className="font-bold text-gray-900 dark:text-white mb-1">Gestionează abonamentul</h2>
+              <h2 className="font-bold text-gray-900 dark:text-white mb-1">Gestionează / Anulează abonamentul</h2>
               <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-                Vezi facturile, schimbă metoda de plată sau anulează abonamentul din portalul de client RevenueCat.
+                Vezi facturile, schimbă metoda de plată sau anulează abonamentul PRO. Te ducem automat în locul
+                potrivit: portalul de facturare (plată pe web) sau setările de abonamente din App Store / Google Play
+                (dacă l-ai cumpărat din aplicație).
               </p>
-              {MANAGE_URL ? (
-                <a
-                  href={MANAGE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center min-h-[44px] px-5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 font-semibold rounded-xl transition-colors"
-                >
-                  Deschide portalul de facturare
-                </a>
-              ) : (
-                <p className="text-xs text-gray-400 dark:text-gray-500">
-                  Linkul de gestionare îți este trimis pe email la confirmarea abonamentului.
-                </p>
-              )}
+              <button
+                onClick={manageSubscription}
+                disabled={loading}
+                className="inline-flex items-center justify-center min-h-[44px] px-5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 font-semibold rounded-xl transition-colors disabled:opacity-50"
+              >
+                Gestionează / Anulează PRO
+              </button>
+            </div>
+          </div>
+        </Card>
+
+        {/* Danger zone */}
+        <Card className="border-red-200 dark:border-red-800">
+          <div className="flex items-start gap-4">
+            <div className="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center flex-shrink-0">
+              <AlertTriangle className="h-5 w-5 text-red-600" />
+            </div>
+            <div className="flex-1">
+              <h2 className="font-bold text-gray-900 dark:text-white mb-1">Șterge contul</h2>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                Îți ștergem definitiv contul și toate datele (profil, mesaje, recenzii). Anulează-ți întâi abonamentul
+                activ. Acțiunea este ireversibilă.
+              </p>
+              <DeleteAccountButton />
             </div>
           </div>
         </Card>

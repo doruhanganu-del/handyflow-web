@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { MapPin, Phone, Globe, BadgeAlert } from "lucide-react";
 import { tradeLabel } from "@/lib/trades";
+import { ListingActions } from "@/components/site/ListingActions";
 
 export interface DirectoryListing {
   id: string;
@@ -54,9 +54,7 @@ export function ListingCard({ l }: { l: DirectoryListing }) {
         <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400">
           <BadgeAlert className="h-3.5 w-3.5" /> Listare neconfirmată
         </span>
-        <Link href="/auth/register?role=professional" className="text-xs font-medium text-blue-600 hover:underline">
-          Ești tu? Revendică →
-        </Link>
+        <ListingActions id={l.id} />
       </div>
     </div>
   );

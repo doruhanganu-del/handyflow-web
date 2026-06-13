@@ -143,7 +143,9 @@ export default async function LocalityPage({ params }: Props) {
               Alte firme din {name} <span className="text-gray-400 font-normal">(neconfirmate)</span>
             </h2>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-4">
-              Listări din surse publice deschise (OpenStreetMap). Ești tu? Revendică-ți profilul gratuit.
+              Listări din surse publice deschise (
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline hover:text-blue-600">© OpenStreetMap contributors</a>
+              ). Ești tu? Revendică-ți profilul gratuit.
             </p>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {listings.map((l) => (

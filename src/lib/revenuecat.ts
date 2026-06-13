@@ -39,11 +39,59 @@ export function buildPurchaseLink(
 
 interface RCEntitlement {
   expires_date: string | null; // ISO; null = lifetime
+  product_identifier?: string;
+}
+
+interface RCSubscription {
+  store?: string; // "app_store" | "play_store" | "stripe" | "rc_billing" | ...
+  expires_date?: string | null;
 }
 
 interface RCSubscriberResponse {
   subscriber?: {
+    management_url?: string | null;
     entitlements?: Record<string, RCEntitlement>;
+    subscriptions?: Record<string, RCSubscription>;
+  };
+}
+
+export interface ManagementInfo {
+  active: boolean;
+  managementUrl: string | null;
+  store: string | null; // where the active subscription lives
+  expiresDate: string | null;
+}
+
+/**
+ * Resolve how the user manages/cancels their subscription. RevenueCat returns a
+ * store-aware `management_url`: for App Store / Play Store subscriptions it points
+ * to the store's subscription settings (the ONLY place those can be cancelled);
+ * for web (Stripe / RevenueCat Billing) it points to the billing portal.
+ */
+export async function getManagementInfo(appUserId: string): Promise<ManagementInfo> {
+  const empty: ManagementInfo = { active: false, managementUrl: null, store: null, expiresDate: null };
+  if (!SECRET_API_KEY) return empty;
+
+  const res = await fetch(
+    `https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(appUserId)}`,
+    { headers: { Authorization: `Bearer ${SECRET_API_KEY}`, Accept: "application/json" }, cache: "no-store" }
+  );
+  if (!res.ok) return empty;
+
+  const data = (await res.json()) as RCSubscriberResponse;
+  const sub = data.subscriber;
+  if (!sub) return empty;
+
+  const ent = sub.entitlements?.[ENTITLEMENT_ID];
+  const active = ent ? !ent.expires_date || new Date(ent.expires_date).getTime() > Date.now() : false;
+  const prod = ent?.product_identifier;
+  const store = (prod && sub.subscriptions?.[prod]?.store) || null;
+
+  return {
+    active,
+    managementUrl: sub.management_url ?? null,
+    store,
+    expiresDate: ent?.expires_date ?? null,
   };
 }
 

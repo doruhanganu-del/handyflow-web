@@ -1,0 +1,74 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { Trash2 } from "lucide-react";
+
+/** Danger-zone control: permanently delete the account (GDPR). Two-step confirm. */
+export function DeleteAccountButton() {
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+  const [text, setText] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleDelete = async () => {
+    setLoading(true);
+    setError(null);
+    const res = await fetch("/api/account/delete", { method: "POST" });
+    if (!res.ok) {
+      setError("Ștergerea a eșuat. Încearcă din nou sau contactează-ne.");
+      setLoading(false);
+      return;
+    }
+    await createClient().auth.signOut();
+    router.push("/");
+    router.refresh();
+  };
+
+  if (!confirming) {
+    return (
+      <button
+        type="button"
+        onClick={() => setConfirming(true)}
+        className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-xl border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 font-semibold hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+      >
+        <Trash2 className="h-4 w-4" /> Șterge contul
+      </button>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20 p-4">
+      <p className="text-sm text-red-700 dark:text-red-300 mb-3">
+        Acțiune <strong>ireversibilă</strong>: îți ștergem definitiv contul, profilul, mesajele și toate datele.
+        Scrie <strong>STERGE</strong> pentru a confirma.
+      </p>
+      <input
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="STERGE"
+        className="w-full mb-3 rounded-lg border border-red-300 dark:border-red-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
+      />
+      {error && <p className="text-xs text-red-600 mb-2">{error}</p>}
+      <div className="flex gap-2">
+        <button
+          type="button"
+          disabled={text !== "STERGE" || loading}
+          onClick={handleDelete}
+          className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold disabled:opacity-50 transition-colors"
+        >
+          <Trash2 className="h-4 w-4" /> {loading ? "Se șterge…" : "Șterge definitiv"}
+        </button>
+        <button
+          type="button"
+          onClick={() => { setConfirming(false); setText(""); setError(null); }}
+          className="min-h-[44px] px-5 rounded-xl border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium"
+        >
+          Renunță
+        </button>
+      </div>
+    </div>
+  );
+}
