@@ -123,10 +123,12 @@ for (const e of elements) {
     }
   }
 
+  const slug = `${slugify(name)}-${String(e.type)[0]}${e.id}`;
   rows.push({
     source: "osm",
     osm_type: e.type,
     osm_id: e.id,
+    slug,
     name,
     trade,
     trades: [trade],

@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { MapPin, Phone } from "lucide-react";
 import { tradeLabel } from "@/lib/trades";
 import { ListingActions } from "@/components/site/ListingActions";
 
 export interface DirectoryListing {
   id: string;
+  slug: string;
   name: string;
   trade: string;
   trades: string[] | null;
@@ -21,7 +23,9 @@ export function ListingCard({ l }: { l: DirectoryListing }) {
   const phone = l.phone ? l.phone.split(/[;,/]/)[0].trim() : null;
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl border border-dashed border-gray-300 dark:border-gray-600 p-5 flex flex-col">
-      <h3 className="font-semibold text-gray-900 dark:text-white">{l.name}</h3>
+      <Link href={`/meseriasi/firma/${l.slug}`} className="font-semibold text-gray-900 dark:text-white hover:text-blue-600">
+        {l.name}
+      </Link>
       <span className="text-sm text-blue-600 font-medium mt-0.5">{tradeLabel(l.trade)}</span>
       {where && (
         <div className="flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 mt-1">

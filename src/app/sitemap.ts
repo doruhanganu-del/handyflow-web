@@ -98,6 +98,8 @@ async function locationRoutes(now: Date): Promise<MetadataRoute.Sitemap> {
 }
 
 async function profileRoutes(now: Date): Promise<MetadataRoute.Sitemap> {
+  const routes: MetadataRoute.Sitemap = [];
+  // Registered professionals.
   try {
     const supabase = await createClient();
     const { data } = await supabase
@@ -107,17 +109,38 @@ async function profileRoutes(now: Date): Promise<MetadataRoute.Sitemap> {
       .neq("slug", null)
       .neq("display_name", "");
     const rows = (data ?? []) as { slug: string | null; updated_at: string | null }[];
-    return rows
-      .filter((p) => Boolean(p.slug))
-      .map((p) => ({
+    for (const p of rows) {
+      if (!p.slug) continue;
+      routes.push({
         url: `${SITE_URL}/meseriasi/profil/${p.slug}`,
         lastModified: p.updated_at ? new Date(p.updated_at) : now,
         changeFrequency: "weekly",
         priority: 0.6,
-      }));
-  } catch {
-    return [];
-  }
+      });
+    }
+  } catch { /* skip */ }
+
+  // Unclaimed OSM business listings.
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("directory_listings")
+      .select("slug, updated_at")
+      .eq("hidden", false)
+      .not("slug", "is", null);
+    const rows = (data ?? []) as { slug: string | null; updated_at: string | null }[];
+    for (const l of rows) {
+      if (!l.slug) continue;
+      routes.push({
+        url: `${SITE_URL}/meseriasi/firma/${l.slug}`,
+        lastModified: l.updated_at ? new Date(l.updated_at) : now,
+        changeFrequency: "monthly",
+        priority: 0.4,
+      });
+    }
+  } catch { /* skip */ }
+
+  return routes;
 }
 
 async function blogRoutes(now: Date): Promise<MetadataRoute.Sitemap> {

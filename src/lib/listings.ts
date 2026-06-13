@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/trades";
 import type { DirectoryListing } from "@/components/site/ListingCard";
 
-const COLS = "id, name, trade, trades, city, county, location_slug, phone, website";
+const COLS = "id, slug, name, trade, trades, city, county, location_slug, phone, website";
 
 /** Unclaimed listings (directory_listings) for a trade. */
 export async function getListingsByTrade(trade: string): Promise<DirectoryListing[]> {
