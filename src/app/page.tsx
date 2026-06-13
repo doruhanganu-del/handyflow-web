@@ -16,9 +16,9 @@ import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
   return withSeoOverride("/", {
-    title: "HandyFlow - Platforma #1 pentru meseriași",
+    title: "HandyFlow - Platforma #1 pentru meseriași din România",
     description:
-      "Găsește meseriași verificați în România pe HandyFlow: electricieni, instalatori, constructori și alți specialiști în orașul tău.",
+      "HandyFlow: Platformă meseriași din România - electricieni, instalatori, constructori și alți specialiști în orașul tău.",
     alternates: { canonical: "/" },
   });
 }
@@ -35,7 +35,7 @@ export default function HomePage() {
             Platforma #1 pentru <span className="text-blue-600">meseriași din România</span>
           </h1>
           <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 mb-10 max-w-2xl mx-auto">
-            Electricieni, instalatori, constructori și alți specialiști verificați, lângă tine.
+            HandyFlow: Electricieni, instalatori, constructori și alți specialiști verificați, lângă tine.
           </p>
 
           <div className="grid sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
