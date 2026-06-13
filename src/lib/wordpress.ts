@@ -14,6 +14,9 @@ const API_URL = process.env.WORDPRESS_API_URL;
 // Revalidate CMS content every 5 minutes.
 const REVALIDATE_SECONDS = 300;
 
+// Author slugs hidden everywhere (admin/service accounts — never shown as authors).
+const HIDDEN_AUTHOR_SLUGS = new Set(["admin"]);
+
 export interface WPRenderedField {
   rendered: string;
   protected?: boolean;
@@ -156,6 +159,8 @@ export function toPlainText(html: string): string {
 function normalizePost(post: WPPost): BlogPost {
   const media = post._embedded?.["wp:featuredmedia"]?.[0];
   const terms = post._embedded?.["wp:term"]?.flat() ?? [];
+  const rawAuthorSlug = post._embedded?.author?.[0]?.slug ?? null;
+  const authorHidden = !!rawAuthorSlug && HIDDEN_AUTHOR_SLUGS.has(rawAuthorSlug);
 
   return {
     id: post.id,
@@ -165,8 +170,8 @@ function normalizePost(post: WPPost): BlogPost {
     content: post.content.rendered,
     date: post.date,
     modified: post.modified,
-    author: post._embedded?.author?.[0]?.name ?? null,
-    authorSlug: post._embedded?.author?.[0]?.slug ?? null,
+    author: authorHidden ? null : post._embedded?.author?.[0]?.name ?? null,
+    authorSlug: authorHidden ? null : rawAuthorSlug,
     categories: terms
       .filter((t) => t.taxonomy === "category")
       .map((t) => ({ name: decodeEntities(t.name), slug: t.slug })),
@@ -222,13 +227,14 @@ export async function getAuthors(): Promise<Author[]> {
       per_page: 100,
       _fields: "id,name,slug,description,avatar_urls",
     });
-    return data.map(normalizeAuthor);
+    return data.filter((a) => !HIDDEN_AUTHOR_SLUGS.has(a.slug ?? "")).map(normalizeAuthor);
   } catch {
     return [];
   }
 }
 
 export async function getAuthorBySlug(slug: string): Promise<Author | null> {
+  if (HIDDEN_AUTHOR_SLUGS.has(slug)) return null;
   try {
     const { data } = await wpFetch<WPAuthor[]>("/users", {
       slug,
