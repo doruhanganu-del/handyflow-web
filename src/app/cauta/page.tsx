@@ -4,6 +4,8 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SearchFilters } from "@/components/site/SearchFilters";
 import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/components/site/ProfileCard";
+import { ListingCard, type DirectoryListing } from "@/components/site/ListingCard";
+import { rankByMembership } from "@/lib/ranking";
 import { INDEX_TRADES, locationSlug } from "@/lib/trades";
 import { SearchX } from "lucide-react";
 
@@ -56,6 +58,27 @@ export default async function CautaPage({ searchParams }: Props) {
 
   const hasFilters = tradeSlugs.length > 0 || locSlugs.length > 0;
 
+  // Order professionals PRO/premium first, then free.
+  const { sorted: rankedPros, promoted } = await rankByMembership(pros);
+
+  // Unclaimed OSM listings matching the same filters — shown LAST.
+  let listings: DirectoryListing[] = [];
+  if (hasFilters) {
+    let lq = supabase
+      .from("directory_listings")
+      .select("id, slug, name, trade, trades, city, county, phone, website")
+      .eq("hidden", false)
+      .limit(500);
+    if (tradeSlugs.length) {
+      lq = lq.or(`trade.in.(${tradeSlugs.join(",")}),trades.ov.{${tradeSlugs.join(",")}}`);
+    }
+    if (locSlugs.length) lq = lq.in("location_slug", locSlugs);
+    const { data: ld } = await lq;
+    listings = (ld ?? []) as DirectoryListing[];
+  }
+
+  const total = rankedPros.length + listings.length;
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
       <SiteNav />
@@ -75,22 +98,44 @@ export default async function CautaPage({ searchParams }: Props) {
 
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
           {hasFilters
-            ? `${pros.length} rezultat(e) pentru filtrele alese.`
+            ? `${total} rezultat(e) pentru filtrele alese.`
             : "Alege filtrele de mai sus și apasă Caută."}
         </p>
 
-        {pros.length === 0 ? (
+        {total === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center text-gray-500 dark:text-gray-400">
             <SearchX className="h-10 w-10 mb-3" />
             <p>Niciun meseriaș nu corespunde filtrelor alese.</p>
             <p className="text-sm mt-1">Încearcă să elimini un filtru sau să cauți în altă localitate.</p>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {pros.map((p) => (
-              <ProfileCard key={p.id} p={p} />
-            ))}
-          </div>
+          <>
+            {rankedPros.length > 0 && (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {rankedPros.map((p) => (
+                  <ProfileCard key={p.id} p={p} promoted={promoted.has(p.user_id)} />
+                ))}
+              </div>
+            )}
+
+            {listings.length > 0 && (
+              <section className={rankedPros.length > 0 ? "mt-12" : ""}>
+                <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+                  Alte firme din zona ta <span className="text-gray-400 font-normal">(neconfirmate)</span>
+                </h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-4">
+                  Listări din surse publice deschise (
+                  <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline hover:text-blue-600">© OpenStreetMap contributors</a>
+                  ). Ești tu? Revendică-ți profilul gratuit.
+                </p>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {listings.map((l) => (
+                    <ListingCard key={l.id} l={l} />
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
         )}
       </div>
 
