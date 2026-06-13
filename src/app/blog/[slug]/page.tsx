@@ -73,7 +73,9 @@ export default async function BlogPostPage({ params }: Props) {
     datePublished: post.date,
     dateModified: post.modified,
     image: post.featuredImage?.url,
-    author: { "@type": "Organization", name: post.author ?? "HandyFlow" },
+    author: post.author
+      ? { "@type": "Person", name: post.author, ...(post.authorSlug ? { url: `${SITE_URL}/blog/autor/${post.authorSlug}` } : {}) }
+      : { "@type": "Organization", name: "HandyFlow" },
     publisher: {
       "@type": "Organization",
       name: "HandyFlow",
@@ -123,7 +125,12 @@ export default async function BlogPostPage({ params }: Props) {
             </span>
             {post.author && (
               <span className="inline-flex items-center gap-1.5">
-                <User className="h-4 w-4" /> {post.author}
+                <User className="h-4 w-4" />
+                {post.authorSlug ? (
+                  <Link href={`/blog/autor/${post.authorSlug}`} className="hover:text-blue-600">{post.author}</Link>
+                ) : (
+                  post.author
+                )}
               </span>
             )}
           </div>

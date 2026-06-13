@@ -39,7 +39,17 @@ export interface WPTerm {
 export interface WPAuthor {
   id: number;
   name: string;
+  slug?: string;
+  description?: string;
   avatar_urls?: Record<string, string>;
+}
+
+export interface Author {
+  id: number;
+  name: string;
+  slug: string;
+  description: string;
+  avatar: string | null;
 }
 
 export interface WPPost {
@@ -79,6 +89,7 @@ export interface BlogPost {
   date: string;
   modified: string;
   author: string | null;
+  authorSlug: string | null;
   categories: { name: string; slug: string }[];
   featuredImage: { url: string; alt: string; width?: number; height?: number } | null;
 }
@@ -155,6 +166,7 @@ function normalizePost(post: WPPost): BlogPost {
     date: post.date,
     modified: post.modified,
     author: post._embedded?.author?.[0]?.name ?? null,
+    authorSlug: post._embedded?.author?.[0]?.slug ?? null,
     categories: terms
       .filter((t) => t.taxonomy === "category")
       .map((t) => ({ name: decodeEntities(t.name), slug: t.slug })),
@@ -174,12 +186,13 @@ export interface GetPostsOptions {
   perPage?: number;
   search?: string;
   categorySlug?: string;
+  author?: number;
 }
 
 export async function getPosts(
   options: GetPostsOptions = {}
 ): Promise<{ posts: BlogPost[]; total: number; totalPages: number }> {
-  const { page = 1, perPage = 9, search, categorySlug } = options;
+  const { page = 1, perPage = 9, search, categorySlug, author } = options;
 
   let categoryId: number | undefined;
   if (categorySlug) {
@@ -194,11 +207,47 @@ export async function getPosts(
     per_page: perPage,
     search,
     categories: categoryId,
+    author,
     orderby: "date",
     order: "desc",
   });
 
   return { posts: data.map(normalizePost), total, totalPages };
+}
+
+/** All authors with published posts (WordPress only exposes those publicly). */
+export async function getAuthors(): Promise<Author[]> {
+  try {
+    const { data } = await wpFetch<WPAuthor[]>("/users", {
+      per_page: 100,
+      _fields: "id,name,slug,description,avatar_urls",
+    });
+    return data.map(normalizeAuthor);
+  } catch {
+    return [];
+  }
+}
+
+export async function getAuthorBySlug(slug: string): Promise<Author | null> {
+  try {
+    const { data } = await wpFetch<WPAuthor[]>("/users", {
+      slug,
+      _fields: "id,name,slug,description,avatar_urls",
+    });
+    return data.length ? normalizeAuthor(data[0]) : null;
+  } catch {
+    return null;
+  }
+}
+
+function normalizeAuthor(a: WPAuthor): Author {
+  return {
+    id: a.id,
+    name: decodeEntities(a.name),
+    slug: a.slug ?? "",
+    description: a.description ? toPlainText(a.description) : "",
+    avatar: a.avatar_urls?.["96"] ?? a.avatar_urls?.["48"] ?? a.avatar_urls?.["24"] ?? null,
+  };
 }
 
 export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
