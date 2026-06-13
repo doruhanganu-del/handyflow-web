@@ -7,6 +7,7 @@ import { WpContent } from "@/components/site/WpContent";
 import { PageBlocks } from "@/components/site/PageBlocks";
 import { INDEX_TRADES } from "@/lib/trades";
 import { withSeoOverride } from "@/lib/seo-data";
+import { JsonLd, breadcrumbSchema, itemListSchema } from "@/lib/seo";
 import { Wrench, ChevronRight } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,6 +23,15 @@ export default function MeseriasiIndexPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
       <SiteNav />
+      <JsonLd
+        data={[
+          breadcrumbSchema([{ name: "Meseriași", url: "/meseriasi" }]),
+          itemListSchema(
+            "Meserii pe HandyFlow",
+            INDEX_TRADES.map((t) => `/meseriasi/${t.slug}`)
+          ),
+        ]}
+      />
 
       <section className="px-4 pt-8">
         <div className="max-w-5xl mx-auto">
