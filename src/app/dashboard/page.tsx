@@ -2,10 +2,11 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 import { getEntitlement } from "@/lib/entitlement";
+import { SubscriptionBanner } from "@/components/dashboard/SubscriptionBanner";
 import Link from "next/link";
 import {
   User, Images, Briefcase, Award, MessageSquareQuote,
-  ExternalLink, Star, ArrowRight, Smartphone,
+  ExternalLink, ArrowRight, Smartphone,
 } from "lucide-react";
 
 export default async function DashboardPage() {
@@ -61,33 +62,28 @@ export default async function DashboardPage() {
       </div>
 
       {/* Membership status */}
-      {entitlement.isPremium ? (
-        <Card className="border-blue-200 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/20">
-          <div className="flex items-center gap-3">
-            <Star className="h-5 w-5 text-blue-600 flex-shrink-0" />
-            <p className="font-semibold text-blue-800 dark:text-blue-200">
-              Premium activ — toate funcțiile sunt deblocate, inclusiv moderarea recenziilor.
-            </p>
-          </div>
-        </Card>
-      ) : (
-        <Card className="border-yellow-200 dark:border-yellow-700 bg-yellow-50 dark:bg-yellow-900/20">
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            <div>
-              <p className="font-semibold text-yellow-800 dark:text-yellow-200">Treci la Premium</p>
-              <p className="text-sm text-yellow-600 dark:text-yellow-300 mt-1">
-                Fotografii nelimitate, moderarea recenziilor, certificări și badge verificat.
-              </p>
+      <div>
+        <SubscriptionBanner />
+        {!entitlement.isPremium && (
+          <Card className="border-yellow-200 dark:border-yellow-700 bg-yellow-50 dark:bg-yellow-900/20">
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div>
+                <p className="font-semibold text-yellow-800 dark:text-yellow-200">Treci la Premium</p>
+                <p className="text-sm text-yellow-600 dark:text-yellow-300 mt-1">
+                  Apari în <strong>topul</strong> listei, fotografii nelimitate, moderarea recenziilor, certificări și
+                  acces în aplicația mobilă.
+                </p>
+              </div>
+              <Link
+                href="/dashboard/billing"
+                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white text-sm font-semibold rounded-xl transition-colors"
+              >
+                Activează Premium <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
-            <Link
-              href="/dashboard/billing"
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white text-sm font-semibold rounded-xl transition-colors"
-            >
-              Activează Premium <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </Card>
-      )}
+          </Card>
+        )}
+      </div>
 
       {/* Profile sections */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -10,6 +10,7 @@ import { JsonLd, breadcrumbSchema, itemListSchema, clampDesc } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
 import { ListingCard } from "@/components/site/ListingCard";
 import { getListingsByTradeLocation } from "@/lib/listings";
+import { rankByMembership } from "@/lib/ranking";
 
 interface Props {
   params: Promise<{ trade: string; location: string }>;
@@ -58,6 +59,7 @@ export default async function TradeLocationPage({ params }: Props) {
   if (matched.length === 0) notFound();
 
   const listings = await getListingsByTradeLocation(trade, location);
+  const { sorted: ranked, promoted } = await rankByMembership(matched);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -95,8 +97,8 @@ export default async function TradeLocationPage({ params }: Props) {
         </header>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {matched.map((p) => (
-            <ProfileCard key={p.id} p={p} />
+          {ranked.map((p) => (
+            <ProfileCard key={p.id} p={p} promoted={promoted.has(p.user_id)} />
           ))}
         </div>
 

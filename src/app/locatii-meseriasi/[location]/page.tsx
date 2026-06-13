@@ -11,6 +11,7 @@ import { withSeoOverride } from "@/lib/seo-data";
 import { PageBlocks } from "@/components/site/PageBlocks";
 import { ListingCard } from "@/components/site/ListingCard";
 import { getListingsByLocation } from "@/lib/listings";
+import { rankByMembership } from "@/lib/ranking";
 import { MapPin } from "lucide-react";
 
 interface Props {
@@ -84,6 +85,7 @@ export default async function LocalityPage({ params }: Props) {
   if (!loc && pros.length === 0 && listings.length === 0) notFound();
 
   const { name, where } = resolveName(loc, pros);
+  const { sorted: rankedPros, promoted } = await rankByMembership(pros);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -131,8 +133,8 @@ export default async function LocalityPage({ params }: Props) {
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {pros.map((p) => (
-              <ProfileCard key={p.id} p={p} />
+            {rankedPros.map((p) => (
+              <ProfileCard key={p.id} p={p} promoted={promoted.has(p.user_id)} />
             ))}
           </div>
         )}

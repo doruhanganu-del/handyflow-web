@@ -5,6 +5,7 @@ import { MapPin, Phone } from "lucide-react";
 
 export interface DirectoryProfile {
   id: string;
+  user_id: string;
   slug: string | null;
   display_name: string;
   trade: string;
@@ -20,11 +21,15 @@ export interface DirectoryProfile {
   is_avatar_public: boolean;
 }
 
-export function ProfileCard({ p }: { p: DirectoryProfile }) {
+export function ProfileCard({ p, promoted = false }: { p: DirectoryProfile; promoted?: boolean }) {
   return (
     <Link
       href={`/meseriasi/profil/${p.slug}`}
-      className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-5 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-md transition-all flex flex-col gap-3"
+      className={`bg-white dark:bg-gray-800 rounded-2xl border p-5 hover:shadow-md transition-all flex flex-col gap-3 ${
+        promoted
+          ? "border-amber-300 dark:border-amber-600 ring-1 ring-amber-200 dark:ring-amber-700/40"
+          : "border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600"
+      }`}
     >
       <div className="flex items-center gap-3">
         <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 font-bold text-xl flex-shrink-0">
@@ -34,6 +39,11 @@ export function ProfileCard({ p }: { p: DirectoryProfile }) {
           <div className="font-bold text-gray-900 dark:text-white truncate">
             {p.is_name_public ? p.display_name : "Meșter HandyFlow"}
           </div>
+          {promoted && (
+            <span className="inline-flex items-center rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-[10px] font-bold px-2 py-0.5 mt-1 mr-1.5">
+              PRO
+            </span>
+          )}
           {p.is_trade_public && (
             <Badge variant="blue" className="mt-1">
               {tradeLabel(p.trade)}
@@ -66,5 +76,5 @@ export function ProfileCard({ p }: { p: DirectoryProfile }) {
 
 /** Columns of fields needed by ProfileCard, for Supabase selects. */
 export const PROFILE_CARD_COLUMNS =
-  "id, slug, display_name, trade, city, county, bio, phone, avatar_url, " +
+  "id, user_id, slug, display_name, trade, city, county, bio, phone, avatar_url, " +
   "is_name_public, is_trade_public, is_city_public, is_bio_public, is_phone_public, is_avatar_public";

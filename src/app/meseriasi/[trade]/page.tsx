@@ -12,6 +12,7 @@ import { withSeoOverride } from "@/lib/seo-data";
 import { PageBlocks } from "@/components/site/PageBlocks";
 import { ListingCard } from "@/components/site/ListingCard";
 import { getListingsByTrade } from "@/lib/listings";
+import { rankByMembership } from "@/lib/ranking";
 import { MapPin } from "lucide-react";
 
 interface Props {
@@ -47,10 +48,11 @@ export default async function TradePage({ params }: Props) {
   if (!isValidTradeSlug(trade)) notFound();
 
   const label = tradeLabel(trade);
-  const [profiles, listings] = await Promise.all([
+  const [profilesRaw, listings] = await Promise.all([
     fetchTradeProfiles(trade),
     getListingsByTrade(trade),
   ]);
+  const { sorted: profiles, promoted } = await rankByMembership(profilesRaw);
   // Optional per-trade editable content, managed in WordPress (Page slug "meseriasi-<trade>").
   const intro = await getPageHtml(`meseriasi-${trade}`);
 
@@ -131,7 +133,7 @@ export default async function TradePage({ params }: Props) {
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {profiles.map((p) => (
-              <ProfileCard key={p.id} p={p} />
+              <ProfileCard key={p.id} p={p} promoted={promoted.has(p.user_id)} />
             ))}
           </div>
         )}
