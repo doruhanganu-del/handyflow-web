@@ -8,6 +8,7 @@ import { PageBlocks } from "@/components/site/PageBlocks";
 import { getPopulatedLocalities } from "@/lib/locations";
 import { INDEX_TRADES } from "@/lib/trades";
 import { withSeoOverride } from "@/lib/seo-data";
+import { JsonLd, breadcrumbSchema, itemListSchema } from "@/lib/seo";
 import { MapPin, ChevronRight } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -34,6 +35,15 @@ export default async function LocatiiIndexPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
       <SiteNav />
+      <JsonLd
+        data={[
+          breadcrumbSchema([{ name: "Localități", url: "/locatii-meseriasi" }]),
+          itemListSchema(
+            "Localități cu meseriași pe HandyFlow",
+            localities.map((l) => `/locatii-meseriasi/${l.slug}`)
+          ),
+        ]}
+      />
 
       <section className="px-4 pt-8">
         <div className="max-w-5xl mx-auto">
