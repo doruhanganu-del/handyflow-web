@@ -78,6 +78,7 @@ export default async function BlogPostPage({ params }: Props) {
       "@type": "Organization",
       name: "HandyFlow",
       url: SITE_URL,
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/handyflow-logo.png` },
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}/blog/${post.slug}` },
   };

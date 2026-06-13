@@ -1,14 +1,14 @@
 import { Suspense } from "react";
 import { LoginForm } from "@/components/auth/LoginForm";
+import { SiteNav } from "@/components/site/SiteNav";
 import Link from "next/link";
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 bg-gray-50 dark:bg-gray-950">
+    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-950">
+      <SiteNav />
+      <div className="flex-1 flex flex-col items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
-        <Link href="/" className="block text-center text-2xl font-bold text-blue-600 mb-8">
-          HandyFlow
-        </Link>
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-8">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Bun venit înapoi!</h1>
           <p className="text-gray-500 dark:text-gray-400 text-sm mb-8">Autentifică-te în contul tău HandyFlow.</p>
@@ -22,6 +22,7 @@ export default function LoginPage() {
             </Link>
           </p>
         </div>
+      </div>
       </div>
     </div>
   );
