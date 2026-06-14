@@ -60,12 +60,29 @@ const INLINE_SHORTCODES: Record<string, ShortcodeRenderer> = {
  *  4. `[name attrs]`                    — an inline shortcode within text
  */
 const SHORTCODE_RE =
-  /<p>\s*\[(faq|versus)\]([\s\S]*?)<\/p>|\[(faq|versus)\]([^[<]*)|<p>\s*\[(\w+)([^\]]*)\]\s*<\/p>|\[(\w+)([^\]]*)\]/gi;
+  /<p[^>]*>\s*\[(faq|versus)\]([\s\S]*?)<\/p>|\[(faq|versus)\]([^[<]*)|<p[^>]*>\s*\[(\w+)([^\]]*)\]\s*<\/p>|\[(\w+)([^\]]*)\]/gi;
+
+/** Decode the HTML entities WordPress emits (esp. &#8221; for curly quotes). */
+function decodeEntities(s: string): string {
+  return s
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
+    .replace(/&quot;/gi, '"')
+    .replace(/&apos;/gi, "'")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&amp;/gi, "&");
+}
 
 function parseAttrs(raw: string): Record<string, string> {
+  // In a normal paragraph WordPress mangles shortcode attributes: it curls the
+  // quotes into entities (&#8221;) and auto-links/bolds words into <a>/<strong>
+  // tags. Strip injected tags, then decode entities, before reading attrs.
+  const clean = decodeEntities(raw.replace(/<[^>]+>/g, ""));
   const attrs: Record<string, string> = {};
-  // Accept straight and curly quotes — WordPress' wptexturize turns " into “ ”.
-  for (const m of raw.matchAll(/(\w+)\s*=\s*["'“”‘’]([^"'“”‘’]*)["'“”‘’]/g)) attrs[m[1]] = m[2];
+  // Accept straight and curly quotes of every flavour.
+  for (const m of clean.matchAll(/(\w+)\s*=\s*["'“”„‟«»‘’]([^"'“”„‟«»‘’]*)["'“”„‟«»‘’]/g)) attrs[m[1]] = m[2];
   return attrs;
 }
 
