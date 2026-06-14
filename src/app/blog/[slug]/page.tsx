@@ -6,6 +6,7 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Badge } from "@/components/ui/Badge";
 import { PostBlocks } from "@/components/site/PageBlocks";
+import { RichContent } from "@/components/site/RichContent";
 import { getPostBySlug, getAllPostSlugs, toPlainText } from "@/lib/wordpress";
 import { JsonLd, breadcrumbSchema, clampDesc } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
@@ -162,9 +163,9 @@ export default async function BlogPostPage({ params }: Props) {
           </div>
         )}
 
-        <div
+        <RichContent
+          html={post.content}
           className="prose prose-lg dark:prose-invert max-w-none prose-headings:font-bold prose-a:text-blue-600 prose-img:rounded-xl"
-          dangerouslySetInnerHTML={{ __html: post.content }}
         />
 
         <PostBlocks slug={post.slug} className="flex flex-col gap-10 mt-12" />
