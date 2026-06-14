@@ -142,25 +142,19 @@ export function SearchFilters({
             </span>
             {loading && <Loader2 className="h-4 w-4 text-gray-400 animate-spin flex-shrink-0" />}
           </div>
-          {locOpen && q.trim().length >= 2 && (
+          {locOpen && results.length > 0 && (
             <div className="absolute z-30 mt-2 w-72 max-w-[90vw] max-h-64 overflow-y-auto rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-xl p-1">
-              {results.length > 0 ? (
-                results.map((l) => (
-                  <button
-                    key={l.slug}
-                    type="button"
-                    onClick={() => addLoc(l)}
-                    className="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-sm"
-                  >
-                    <span className="text-gray-800 dark:text-gray-100">{l.name}</span>
-                    <span className="text-gray-400 ml-1.5 text-xs">{l.county}</span>
-                  </button>
-                ))
-              ) : (
-                <div className="px-3 py-2.5 text-sm text-gray-400 dark:text-gray-500">
-                  {loading ? "Se încarcă localitățile…" : "Nicio localitate din director nu corespunde."}
-                </div>
-              )}
+              {results.map((l) => (
+                <button
+                  key={l.slug}
+                  type="button"
+                  onClick={() => addLoc(l)}
+                  className="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-sm"
+                >
+                  <span className="text-gray-800 dark:text-gray-100">{l.name}</span>
+                  <span className="text-gray-400 ml-1.5 text-xs">{l.county}</span>
+                </button>
+              ))}
             </div>
           )}
         </div>
