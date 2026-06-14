@@ -96,7 +96,7 @@ function splitPipe(line: string): [string, string] {
  *   [richtext] Despre noi
  *   <p>HTML aici.</p>
  */
-function parseBlockSyntax(path: string, text: string): PageBlock[] {
+export function parseBlockSyntax(path: string, text: string): PageBlock[] {
   const lines = text.replace(/\r\n/g, "\n").split("\n");
   const out: PageBlock[] = [];
   let cur: { type: string; title: string; body: string[] } | null = null;

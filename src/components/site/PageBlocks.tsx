@@ -24,7 +24,7 @@ export async function PostBlocks({ slug, className }: { slug: string; className?
   return <BlockList blocks={blocks} className={className} />;
 }
 
-function BlockList({ blocks, className }: { blocks: PageBlock[]; className?: string }) {
+export function BlockList({ blocks, className }: { blocks: PageBlock[]; className?: string }) {
   return (
     <div className={className ?? "flex flex-col gap-10"}>
       {blocks.map((b) => {

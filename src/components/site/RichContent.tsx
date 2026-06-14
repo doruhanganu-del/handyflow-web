@@ -1,22 +1,29 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { SearchFilters } from "@/components/site/SearchFilters";
+import { BlockList } from "@/components/site/PageBlocks";
+import { parseBlockSyntax } from "@/lib/page-blocks";
 import { INDEX_TRADES } from "@/lib/trades";
 
 /**
- * Renders WordPress HTML content while expanding inline shortcodes into real
- * React components. Authors drop a token like `[search]` anywhere in a post's
- * Gutenberg body (or a Page's content) and it renders as the live widget;
- * everything else is emitted as-is. Unknown shortcodes are left untouched.
+ * Renders WordPress HTML content while expanding shortcodes into real React
+ * components at their position in the text; everything else is emitted as-is.
+ *
+ * Two flavours:
+ *  - Inline single-token shortcodes: `[search]`, `[cta ...attrs]`.
+ *  - Multi-line block shortcodes: `[faq]` / `[versus]`, written across several
+ *    lines (best authored in a Gutenberg "Shortcode" block). These reuse the
+ *    same parser and renderer as the ACF content blocks.
  *
  * WordPress outputs unregistered shortcodes verbatim in `content.rendered`, so
- * `[search]` reaches us as literal text (often wrapped by the editor in its own
- * `<p>`, which we consume so we don't nest a widget inside a paragraph).
+ * the bracket text reaches us intact. Standalone shortcodes are often wrapped by
+ * the editor in their own `<p>`, which we consume so we don't nest a block in a
+ * paragraph.
  */
 
 type ShortcodeRenderer = (attrs: Record<string, string>) => React.ReactNode;
 
-const SHORTCODES: Record<string, ShortcodeRenderer> = {
+const INLINE_SHORTCODES: Record<string, ShortcodeRenderer> = {
   search: () => (
     <div className="not-prose my-8">
       <SearchFilters allTrades={INDEX_TRADES} />
@@ -45,8 +52,15 @@ const SHORTCODES: Record<string, ShortcodeRenderer> = {
   },
 };
 
-// `<p>[name attrs]</p>` (its own paragraph) OR a bare `[name attrs]` inline.
-const SHORTCODE_RE = /<p>\s*\[(\w+)([^\]]*)\]\s*<\/p>|\[(\w+)([^\]]*)\]/gi;
+/**
+ * Matched in order:
+ *  1. `<p>[faq|versus] ...body... </p>` — a multi-line block inside one paragraph
+ *  2. `[faq|versus] ...body...`         — raw (e.g. a Shortcode block), up to the next tag/shortcode
+ *  3. `<p>[name attrs]</p>`             — a standalone inline shortcode
+ *  4. `[name attrs]`                    — an inline shortcode within text
+ */
+const SHORTCODE_RE =
+  /<p>\s*\[(faq|versus)\]([\s\S]*?)<\/p>|\[(faq|versus)\]([^[<]*)|<p>\s*\[(\w+)([^\]]*)\]\s*<\/p>|\[(\w+)([^\]]*)\]/gi;
 
 function parseAttrs(raw: string): Record<string, string> {
   const attrs: Record<string, string> = {};
@@ -56,27 +70,44 @@ function parseAttrs(raw: string): Record<string, string> {
 }
 
 export function RichContent({ html, className }: { html: string; className?: string }) {
+  // Gutenberg paragraphs use <br> for soft line breaks; normalize to newlines so
+  // multi-line [faq]/[versus] bodies survive when written in a paragraph block.
+  const src = html.replace(/<br\s*\/?>/gi, "\n");
+
   const nodes: React.ReactNode[] = [];
   let last = 0;
   let i = 0;
 
-  for (const m of html.matchAll(SHORTCODE_RE)) {
-    const name = (m[1] ?? m[3]).toLowerCase();
-    const renderer = SHORTCODES[name];
-    if (!renderer) continue; // unknown shortcode: leave it in the HTML untouched
+  for (const m of src.matchAll(SHORTCODE_RE)) {
+    const blockName = (m[1] ?? m[3])?.toLowerCase();
+    const inlineName = (m[5] ?? m[7])?.toLowerCase();
 
-    const start = m.index;
-    const before = html.slice(last, start);
+    let rendered: React.ReactNode = null;
+    if (blockName) {
+      // Rebuild the canonical block text ("[type] title\n body...") and reuse the
+      // shared ACF parser + renderer (FAQ accordion + JSON-LD, versus table, …).
+      const blocks = parseBlockSyntax("/inline", `[${blockName}]${m[2] ?? m[4] ?? ""}`);
+      if (blocks.length) {
+        rendered = <BlockList blocks={blocks} className="not-prose my-8 flex flex-col gap-10" />;
+      }
+    } else if (inlineName) {
+      const renderer = INLINE_SHORTCODES[inlineName];
+      if (renderer) rendered = renderer(parseAttrs(m[6] ?? m[8] ?? ""));
+    }
+
+    if (rendered == null) continue; // unknown/invalid: leave the text in place
+
+    const before = src.slice(last, m.index);
     if (before) nodes.push(<div key={`h${i}`} dangerouslySetInnerHTML={{ __html: before }} />);
-    nodes.push(<Fragment key={`s${i}`}>{renderer(parseAttrs(m[2] ?? m[4] ?? ""))}</Fragment>);
-    last = start + m[0].length;
+    nodes.push(<Fragment key={`s${i}`}>{rendered}</Fragment>);
+    last = m.index + m[0].length;
     i++;
   }
 
-  // No shortcodes matched: render the content in a single pass (common case).
+  // Nothing expanded: render the content in a single pass (common case).
   if (i === 0) return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 
-  const rest = html.slice(last);
+  const rest = src.slice(last);
   if (rest) nodes.push(<div key="hlast" dangerouslySetInnerHTML={{ __html: rest }} />);
 
   return <div className={className}>{nodes}</div>;
