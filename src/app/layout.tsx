@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import Script from "next/script";
 import { JsonLd, organizationSchema, websiteSchema } from "@/lib/seo";
+import { CookieBanner } from "@/components/site/CookieBanner";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin", "latin-ext"] });
@@ -21,6 +22,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ro" suppressHydrationWarning>
       <body suppressHydrationWarning className={`${inter.className} min-h-screen bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100`}>
+        {/* Consent Mode v2 — deny non-essential storage by DEFAULT, before GTM
+            loads. beforeInteractive scripts are hoisted into <head> and run ahead
+            of the afterInteractive GTM tag below. Re-applies a stored choice on
+            repeat visits so there's no flash of denial. */}
+        <Script id="consent-default" strategy="beforeInteractive">
+          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',functionality_storage:'denied',personalization_storage:'denied',security_storage:'granted',wait_for_update:500});try{var c=JSON.parse(localStorage.getItem('hf_consent_v1'));if(c&&c.v===1){gtag('consent','update',{ad_storage:c.marketing?'granted':'denied',ad_user_data:c.marketing?'granted':'denied',ad_personalization:c.marketing?'granted':'denied',analytics_storage:c.analytics?'granted':'denied',functionality_storage:c.preferences?'granted':'denied',personalization_storage:c.preferences?'granted':'denied',security_storage:'granted'});}}catch(e){}`}
+        </Script>
+
         {/* Google Tag Manager (noscript fallback) */}
         {GTM_ID && (
           <noscript>
@@ -35,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         <JsonLd data={[organizationSchema(), websiteSchema()]} />
         {children}
+        <CookieBanner />
 
         {/* Google Tag Manager (GA4 lives inside GTM) */}
         {GTM_ID && (

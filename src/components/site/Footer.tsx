@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CookieSettingsLink } from "./CookieSettingsLink";
 
 /** Canonical public footer — used on every public page. */
 export function Footer() {
@@ -18,6 +19,10 @@ export function Footer() {
         <Link href="/termeni" className="hover:text-blue-600 transition-colors">Termeni</Link>
         <span>·</span>
         <Link href="/confidentialitate" className="hover:text-blue-600 transition-colors">Confidențialitate</Link>
+        <span>·</span>
+        <Link href="/cookies" className="hover:text-blue-600 transition-colors">Cookies</Link>
+        <span>·</span>
+        <CookieSettingsLink />
       </div>
       <div>
         © {new Date().getFullYear()}{" "}
