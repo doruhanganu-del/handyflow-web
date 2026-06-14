@@ -40,6 +40,14 @@ const CRAFT_MAP = {
   insulation: "izolator",
 };
 
+// OSM shop tag -> HandyFlow trade slug (covers categories craft=* misses: auto, laundry).
+const SHOP_MAP = {
+  car_repair: "mecanic-auto",
+  tyres: "vulcanizator",
+  laundry: "curatator-haine",
+  dry_cleaning: "curatator-haine",
+};
+
 function slugify(s) {
   return String(s)
     .normalize("NFD")
@@ -81,7 +89,13 @@ async function loadLocalities() {
 
 async function fetchOverpass() {
   const q =
-    '[out:json][timeout:180];area["ISO3166-1"="RO"]->.ro;nwr["craft"](area.ro);out center tags;';
+    '[out:json][timeout:240];area["ISO3166-1"="RO"]->.ro;(' +
+    'nwr["craft"](area.ro);' +
+    'nwr["shop"="car_repair"](area.ro);' +
+    'nwr["shop"="tyres"](area.ro);' +
+    'nwr["shop"="laundry"](area.ro);' +
+    'nwr["shop"="dry_cleaning"](area.ro);' +
+    ');out center tags;';
   const res = await fetch("https://overpass-api.de/api/interpreter", {
     method: "POST",
     headers: {
@@ -103,7 +117,7 @@ console.log("osm elements:", elements.length);
 const rows = [];
 for (const e of elements) {
   const t = e.tags || {};
-  const trade = CRAFT_MAP[t.craft];
+  const trade = CRAFT_MAP[t.craft] ?? SHOP_MAP[t.shop];
   if (!trade) continue;
   const name = (t.name || "").trim();
   if (!name) continue;
