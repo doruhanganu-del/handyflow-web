@@ -401,3 +401,19 @@ export async function getPageAcf(slug: string): Promise<Record<string, unknown> 
     return null;
   }
 }
+
+/**
+ * ACF custom fields of a WordPress Post by slug — same shape and caveats as
+ * getPageAcf, but for blog posts (so articles can carry editable content blocks).
+ */
+export async function getPostAcf(slug: string): Promise<Record<string, unknown> | null> {
+  try {
+    const { data } = await wpFetch<{ slug: string; acf?: Record<string, unknown> }[]>(
+      "/posts",
+      { slug, _fields: "slug,acf" }
+    );
+    return data.length ? data[0].acf ?? null : null;
+  } catch {
+    return null;
+  }
+}

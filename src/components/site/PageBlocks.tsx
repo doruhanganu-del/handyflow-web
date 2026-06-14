@@ -1,17 +1,30 @@
 import Link from "next/link";
-import { getPageBlocks, type FaqData, type RichtextData, type CtaData, type VersusData } from "@/lib/page-blocks";
+import { getPageBlocks, getPostBlocks, type PageBlock, type FaqData, type RichtextData, type CtaData, type VersusData } from "@/lib/page-blocks";
 import { JsonLd, faqSchema } from "@/lib/seo";
 import { FaqAccordion } from "@/components/site/FaqAccordion";
 
 /**
- * Renders the editable content blocks for a page path (managed in Supabase
- * `page_blocks`). FAQ blocks emit both the accordion UI and FAQPage JSON-LD.
- * Drop <PageBlocks path="/..." /> anywhere in a page body.
+ * Renders the editable content blocks for a page path (WordPress ACF, falling
+ * back to Supabase `page_blocks`). FAQ blocks emit both the accordion UI and
+ * FAQPage JSON-LD. Drop <PageBlocks path="/..." /> anywhere in a page body.
  */
 export async function PageBlocks({ path, className }: { path: string; className?: string }) {
   const blocks = await getPageBlocks(path);
   if (blocks.length === 0) return null;
+  return <BlockList blocks={blocks} className={className} />;
+}
 
+/**
+ * Same content blocks, but read from a single blog post's ACF field.
+ * Drop <PostBlocks slug={post.slug} /> below an article body.
+ */
+export async function PostBlocks({ slug, className }: { slug: string; className?: string }) {
+  const blocks = await getPostBlocks(slug);
+  if (blocks.length === 0) return null;
+  return <BlockList blocks={blocks} className={className} />;
+}
+
+function BlockList({ blocks, className }: { blocks: PageBlock[]; className?: string }) {
   return (
     <div className={className ?? "flex flex-col gap-10"}>
       {blocks.map((b) => {

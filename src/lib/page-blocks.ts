@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { getPageAcf } from "@/lib/wordpress";
+import { getPageAcf, getPostAcf } from "@/lib/wordpress";
 
 export type BlockType = "faq" | "richtext" | "cta" | "versus";
 
@@ -48,6 +48,18 @@ export async function getPageBlocks(path: string): Promise<PageBlock[]> {
   const fromWp = await getWordpressBlocks(path);
   if (fromWp.length > 0) return fromWp;
   return getSupabaseBlocks(path);
+}
+
+/**
+ * Editable content blocks for a single blog post, read from the same
+ * `content_blocks` ACF textarea but on the Post (not a Page). Lets articles
+ * carry [faq]/[versus]/[cta]/[richtext] blocks below their body.
+ */
+export async function getPostBlocks(slug: string): Promise<PageBlock[]> {
+  const acf = await getPostAcf(slug);
+  const raw = acf?.content_blocks;
+  if (typeof raw !== "string" || !raw.trim()) return [];
+  return parseBlockSyntax(`/blog/${slug}`, raw);
 }
 
 /* ---------------------------------- WordPress (ACF free) --------------------------------- */

@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Badge } from "@/components/ui/Badge";
+import { PostBlocks } from "@/components/site/PageBlocks";
 import { getPostBySlug, getAllPostSlugs, toPlainText } from "@/lib/wordpress";
 import { JsonLd, breadcrumbSchema, clampDesc } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
@@ -165,6 +166,8 @@ export default async function BlogPostPage({ params }: Props) {
           className="prose prose-lg dark:prose-invert max-w-none prose-headings:font-bold prose-a:text-blue-600 prose-img:rounded-xl"
           dangerouslySetInnerHTML={{ __html: post.content }}
         />
+
+        <PostBlocks slug={post.slug} className="flex flex-col gap-10 mt-12" />
 
         <div className="mt-12 p-6 rounded-2xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900/40 text-center">
           <p className="font-semibold text-gray-900 dark:text-white mb-1">
