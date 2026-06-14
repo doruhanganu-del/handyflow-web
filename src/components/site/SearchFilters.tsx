@@ -25,32 +25,39 @@ export function SearchFilters({
   const [q, setQ] = useState("");
   const [results, setResults] = useState<LocOpt[]>([]);
   const [loading, setLoading] = useState(false);
+  const [allLocalities, setAllLocalities] = useState<LocOpt[]>([]);
+  const [locOpen, setLocOpen] = useState(false);
   const locBoxRef = useRef<HTMLDivElement>(null);
 
-  // Debounced locality autocomplete.
+  // Load the directory's existing localities once (search is restricted to these).
   useEffect(() => {
-    if (q.trim().length < 2) {
+    setLoading(true);
+    fetch("/api/localities/directory")
+      .then((r) => r.json())
+      .then((d) => setAllLocalities(d.localities ?? []))
+      .catch(() => setAllLocalities([]))
+      .finally(() => setLoading(false));
+  }, []);
+
+  // Filter the directory localities client-side as the user types (diacritic-insensitive).
+  useEffect(() => {
+    const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const term = norm(q.trim());
+    if (term.length < 2) {
       setResults([]);
       return;
     }
-    setLoading(true);
-    const t = setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/localities?q=${encodeURIComponent(q.trim())}`);
-        const data = await res.json();
-        setResults(data.localities ?? []);
-      } catch {
-        setResults([]);
-      }
-      setLoading(false);
-    }, 250);
-    return () => clearTimeout(t);
-  }, [q]);
+    setResults(
+      allLocalities
+        .filter((l) => norm(l.name).includes(term) || norm(l.county).includes(term))
+        .slice(0, 20)
+    );
+  }, [q, allLocalities]);
 
   // Close dropdowns on outside click.
   useEffect(() => {
     function onClick(e: MouseEvent) {
-      if (locBoxRef.current && !locBoxRef.current.contains(e.target as Node)) setResults([]);
+      if (locBoxRef.current && !locBoxRef.current.contains(e.target as Node)) setLocOpen(false);
       if (tradesRef.current && !tradesRef.current.contains(e.target as Node)) setTradesOpen(false);
     }
     document.addEventListener("mousedown", onClick);
@@ -64,6 +71,7 @@ export function SearchFilters({
     setLocs((cur) => (cur.some((x) => x.slug === l.slug) ? cur : [...cur, l]));
     setQ("");
     setResults([]);
+    setLocOpen(false);
   }
   function removeLoc(slug: string) {
     setLocs((cur) => cur.filter((x) => x.slug !== slug));
@@ -126,26 +134,33 @@ export function SearchFilters({
               <span className="block text-[11px] font-semibold uppercase tracking-wide text-gray-400">Localități</span>
               <input
                 value={q}
-                onChange={(e) => setQ(e.target.value)}
+                onChange={(e) => { setQ(e.target.value); setLocOpen(true); }}
+                onFocus={() => setLocOpen(true)}
                 placeholder={locs.length ? `${locs.length} alese — adaugă…` : "Caută o localitate…"}
                 className="w-full bg-transparent text-sm text-gray-800 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none"
               />
             </span>
             {loading && <Loader2 className="h-4 w-4 text-gray-400 animate-spin flex-shrink-0" />}
           </div>
-          {results.length > 0 && (
+          {locOpen && q.trim().length >= 2 && (
             <div className="absolute z-30 mt-2 w-72 max-w-[90vw] max-h-64 overflow-y-auto rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-xl p-1">
-              {results.map((l) => (
-                <button
-                  key={l.slug}
-                  type="button"
-                  onClick={() => addLoc(l)}
-                  className="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-sm"
-                >
-                  <span className="text-gray-800 dark:text-gray-100">{l.name}</span>
-                  <span className="text-gray-400 ml-1.5 text-xs">{l.county}</span>
-                </button>
-              ))}
+              {results.length > 0 ? (
+                results.map((l) => (
+                  <button
+                    key={l.slug}
+                    type="button"
+                    onClick={() => addLoc(l)}
+                    className="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-sm"
+                  >
+                    <span className="text-gray-800 dark:text-gray-100">{l.name}</span>
+                    <span className="text-gray-400 ml-1.5 text-xs">{l.county}</span>
+                  </button>
+                ))
+              ) : (
+                <div className="px-3 py-2.5 text-sm text-gray-400 dark:text-gray-500">
+                  {loading ? "Se încarcă localitățile…" : "Nicio localitate din director nu corespunde."}
+                </div>
+              )}
             </div>
           )}
         </div>
