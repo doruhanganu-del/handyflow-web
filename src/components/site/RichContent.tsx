@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import Link from "next/link";
 import { SearchFilters } from "@/components/site/SearchFilters";
 import { INDEX_TRADES } from "@/lib/trades";
 
@@ -21,6 +22,27 @@ const SHORTCODES: Record<string, ShortcodeRenderer> = {
       <SearchFilters allTrades={INDEX_TRADES} />
     </div>
   ),
+
+  // [cta title="..." text="..." button="Începe gratuit" href="/auth/register"]
+  cta: (a) => {
+    const label = a.button || a.label;
+    const href = a.href;
+    if (!label || !href) return null; // needs at least a button + destination
+    return (
+      <section className="not-prose my-8 rounded-2xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 p-8 text-center">
+        {a.title && (
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{a.title}</h2>
+        )}
+        {a.text && <p className="text-gray-600 dark:text-gray-300 mb-5">{a.text}</p>}
+        <Link
+          href={href}
+          className="inline-flex items-center justify-center min-h-[44px] px-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-colors"
+        >
+          {label}
+        </Link>
+      </section>
+    );
+  },
 };
 
 // `<p>[name attrs]</p>` (its own paragraph) OR a bare `[name attrs]` inline.
@@ -28,7 +50,8 @@ const SHORTCODE_RE = /<p>\s*\[(\w+)([^\]]*)\]\s*<\/p>|\[(\w+)([^\]]*)\]/gi;
 
 function parseAttrs(raw: string): Record<string, string> {
   const attrs: Record<string, string> = {};
-  for (const m of raw.matchAll(/(\w+)=["']([^"']*)["']/g)) attrs[m[1]] = m[2];
+  // Accept straight and curly quotes — WordPress' wptexturize turns " into “ ”.
+  for (const m of raw.matchAll(/(\w+)\s*=\s*["'“”‘’]([^"'“”‘’]*)["'“”‘’]/g)) attrs[m[1]] = m[2];
   return attrs;
 }
 
