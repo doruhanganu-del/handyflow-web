@@ -50,6 +50,7 @@ const CATEGORIES: CategoryMeta[] = [
 export function CookieBanner() {
   const [visible, setVisible] = useState(false); // banner (no choice yet)
   const [prefsOpen, setPrefsOpen] = useState(false); // preferences modal
+  const [decided, setDecided] = useState(false); // a choice has been recorded
   const [prefs, setPrefs] = useState({ preferences: false, analytics: false, marketing: false });
 
   // Decide on mount: show the banner only if no valid prior choice exists. This
@@ -61,6 +62,7 @@ export function CookieBanner() {
     if (!existing) {
       setVisible(true);
     } else {
+      setDecided(true);
       setPrefs({ preferences: existing.preferences, analytics: existing.analytics, marketing: existing.marketing });
     }
     /* eslint-enable react-hooks/set-state-in-effect */
@@ -82,6 +84,7 @@ export function CookieBanner() {
   function finish() {
     setVisible(false);
     setPrefsOpen(false);
+    setDecided(true);
   }
   function acceptAll() {
     writeConsent(ACCEPT_ALL);
@@ -98,10 +101,22 @@ export function CookieBanner() {
     finish();
   }
 
-  if (!visible && !prefsOpen) return null;
-
   return (
     <>
+      {/* Floating re-opener — stays in the bottom-left once a choice is made, so
+          consent can be changed/withdrawn at any time. */}
+      {decided && !visible && !prefsOpen && (
+        <button
+          type="button"
+          onClick={() => setPrefsOpen(true)}
+          aria-label="Setări cookie-uri"
+          title="Setări cookie-uri"
+          className="fixed bottom-4 left-4 z-[55] h-12 w-12 flex items-center justify-center rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-lg hover:shadow-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all"
+        >
+          <Cookie className="h-6 w-6 text-blue-600" />
+        </button>
+      )}
+
       {/* Banner */}
       {visible && !prefsOpen && (
         <div
