@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -36,20 +37,18 @@ export default async function BlogIndexPage({
   searchParams: Promise<SearchParams>;
 }) {
   const { page: pageParam, categorie } = await searchParams;
+
+  // Categories are now dedicated pages — consolidate legacy ?categorie= URLs there.
+  if (categorie) redirect(`/blog-category/${categorie}`);
+
   const page = Math.max(1, Number(pageParam) || 1);
 
   const [{ posts, totalPages }, categories] = await Promise.all([
-    getPosts({ page, perPage: 9, categorySlug: categorie }),
+    getPosts({ page, perPage: 9 }),
     getCategories(),
   ]);
 
-  const buildHref = (p: number) => {
-    const sp = new URLSearchParams();
-    if (categorie) sp.set("categorie", categorie);
-    if (p > 1) sp.set("page", String(p));
-    const qs = sp.toString();
-    return qs ? `/blog?${qs}` : "/blog";
-  };
+  const buildHref = (p: number) => (p > 1 ? `/blog?page=${p}` : "/blog");
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -71,23 +70,15 @@ export default async function BlogIndexPage({
           <div className="flex flex-wrap justify-center gap-2 mb-10">
             <Link
               href="/blog"
-              className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                !categorie
-                  ? "bg-blue-600 text-white"
-                  : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-blue-300"
-              }`}
+              className="px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors bg-blue-600 text-white"
             >
               Toate
             </Link>
             {categories.map((c) => (
               <Link
                 key={c.id}
-                href={`/blog?categorie=${c.slug}`}
-                className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                  categorie === c.slug
-                    ? "bg-blue-600 text-white"
-                    : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-blue-300"
-                }`}
+                href={`/blog-category/${c.slug}`}
+                className="px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-blue-300"
               >
                 {c.name}
               </Link>

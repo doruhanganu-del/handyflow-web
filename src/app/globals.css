@@ -34,3 +34,10 @@ body {
 * {
   box-sizing: border-box;
 }
+
+/* Quote blocks: keep the left bar from @tailwindcss/typography but drop the
+   curly quotation marks it injects before/after the text. */
+.prose blockquote p:first-of-type::before,
+.prose blockquote p:last-of-type::after {
+  content: none;
+}

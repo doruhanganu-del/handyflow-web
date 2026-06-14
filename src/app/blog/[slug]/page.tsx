@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { getPostBySlug, getAllPostSlugs, toPlainText } from "@/lib/wordpress";
 import { JsonLd, breadcrumbSchema, clampDesc } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
-import { CalendarDays, User, ChevronLeft } from "lucide-react";
+import { CalendarDays, User, ChevronLeft, Tag } from "lucide-react";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -108,13 +108,25 @@ export default async function BlogPostPage({ params }: Props) {
         </Link>
 
         <header className="mb-8">
-          <div className="flex flex-wrap gap-2 mb-4">
+          <div className="flex flex-wrap gap-2 mb-3">
             {post.categories.map((c) => (
-              <Link key={c.slug} href={`/blog?categorie=${c.slug}`}>
+              <Link key={c.slug} href={`/blog-category/${c.slug}`}>
                 <Badge variant="blue">{c.name}</Badge>
               </Link>
             ))}
           </div>
+          {post.tags.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 mb-4">
+              {post.tags.map((t) => (
+                <Link key={t.slug} href={`/blog-tag/${t.slug}`} className="group">
+                  <Badge variant="gray" className="group-hover:bg-blue-100 group-hover:text-blue-700 dark:group-hover:bg-blue-900/30 dark:group-hover:text-blue-300 transition-colors">
+                    <Tag className="h-3 w-3 mr-1" />
+                    {t.name}
+                  </Badge>
+                </Link>
+              ))}
+            </div>
+          )}
           <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white leading-tight mb-4">
             {post.title}
           </h1>

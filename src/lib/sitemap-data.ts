@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { getAllPostSlugs, getCategories, getAuthors, getPosts } from "@/lib/wordpress";
+import { getAllPostSlugs, getCategories, getTags, getAuthors, getPosts } from "@/lib/wordpress";
 import { INDEX_TRADES, locationSlug } from "@/lib/trades";
 import { getPopulatedLocalities } from "@/lib/locations";
 
@@ -23,7 +23,7 @@ export interface VideoSitemapEntry {
 }
 
 /** Child sitemaps that make up the index. */
-export const SITEMAP_IDS = ["main", "trades", "locations", "profiles", "blog", "authors", "categories", "images", "videos"] as const;
+export const SITEMAP_IDS = ["main", "trades", "locations", "profiles", "blog", "authors", "categories", "tags", "images", "videos"] as const;
 
 export async function sitemapEntries(id: string, now = new Date()): Promise<SitemapEntry[]> {
   switch (id) {
@@ -34,6 +34,7 @@ export async function sitemapEntries(id: string, now = new Date()): Promise<Site
     case "blog": return blogRoutes(now);
     case "authors": return authorRoutes(now);
     case "categories": return categoryRoutes(now);
+    case "tags": return tagRoutes(now);
     default: return [];
   }
 }
@@ -52,7 +53,16 @@ async function authorRoutes(now: Date): Promise<SitemapEntry[]> {
 async function categoryRoutes(now: Date): Promise<SitemapEntry[]> {
   try {
     const cats = await getCategories();
-    return cats.map((c) => ({ url: `${SITE_URL}/blog?categorie=${c.slug}`, lastModified: now, changeFrequency: "weekly", priority: 0.4 }));
+    return cats.map((c) => ({ url: `${SITE_URL}/blog-category/${c.slug}`, lastModified: now, changeFrequency: "weekly", priority: 0.4 }));
+  } catch {
+    return [];
+  }
+}
+
+async function tagRoutes(now: Date): Promise<SitemapEntry[]> {
+  try {
+    const tags = await getTags();
+    return tags.map((t) => ({ url: `${SITE_URL}/blog-tag/${t.slug}`, lastModified: now, changeFrequency: "weekly", priority: 0.3 }));
   } catch {
     return [];
   }

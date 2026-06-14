@@ -94,6 +94,7 @@ export interface BlogPost {
   author: string | null;
   authorSlug: string | null;
   categories: { name: string; slug: string }[];
+  tags: { name: string; slug: string }[];
   featuredImage: { url: string; alt: string; width?: number; height?: number } | null;
 }
 
@@ -175,6 +176,9 @@ function normalizePost(post: WPPost): BlogPost {
     categories: terms
       .filter((t) => t.taxonomy === "category")
       .map((t) => ({ name: decodeEntities(t.name), slug: t.slug })),
+    tags: terms
+      .filter((t) => t.taxonomy === "post_tag")
+      .map((t) => ({ name: decodeEntities(t.name), slug: t.slug })),
     featuredImage: media?.source_url
       ? {
           url: media.source_url,
@@ -191,13 +195,14 @@ export interface GetPostsOptions {
   perPage?: number;
   search?: string;
   categorySlug?: string;
+  tagSlug?: string;
   author?: number;
 }
 
 export async function getPosts(
   options: GetPostsOptions = {}
 ): Promise<{ posts: BlogPost[]; total: number; totalPages: number }> {
-  const { page = 1, perPage = 9, search, categorySlug, author } = options;
+  const { page = 1, perPage = 9, search, categorySlug, tagSlug, author } = options;
 
   let categoryId: number | undefined;
   if (categorySlug) {
@@ -206,12 +211,20 @@ export async function getPosts(
     categoryId = cat.id;
   }
 
+  let tagId: number | undefined;
+  if (tagSlug) {
+    const tag = await getTagBySlug(tagSlug);
+    if (!tag) return { posts: [], total: 0, totalPages: 0 };
+    tagId = tag.id;
+  }
+
   const { data, total, totalPages } = await wpFetch<WPPost[]>("/posts", {
     _embed: 1,
     page,
     per_page: perPage,
     search,
     categories: categoryId,
+    tags: tagId,
     author,
     orderby: "date",
     order: "desc",
@@ -288,6 +301,41 @@ export async function getCategories(): Promise<WPCategory[]> {
   return data
     .filter((c) => c.count > 0)
     .map((c) => ({ ...c, name: decodeEntities(c.name) }));
+}
+
+export async function getCategoryBySlug(slug: string): Promise<WPCategory | null> {
+  const { data } = await wpFetch<WPCategory[]>("/categories", {
+    slug,
+    _fields: "id,name,slug,count",
+  });
+  return data.length ? { ...data[0], name: decodeEntities(data[0].name) } : null;
+}
+
+/** Tag (post_tag taxonomy) shape — mirrors WPCategory. */
+export interface WPTag {
+  id: number;
+  name: string;
+  slug: string;
+  count: number;
+}
+
+export async function getTags(): Promise<WPTag[]> {
+  const { data } = await wpFetch<WPTag[]>("/tags", {
+    per_page: 100,
+    hide_empty: "true",
+    _fields: "id,name,slug,count",
+  });
+  return data
+    .filter((t) => t.count > 0)
+    .map((t) => ({ ...t, name: decodeEntities(t.name) }));
+}
+
+export async function getTagBySlug(slug: string): Promise<WPTag | null> {
+  const { data } = await wpFetch<WPTag[]>("/tags", {
+    slug,
+    _fields: "id,name,slug,count",
+  });
+  return data.length ? { ...data[0], name: decodeEntities(data[0].name) } : null;
 }
 
 export async function getPageBySlug(slug: string): Promise<WPPage | null> {
