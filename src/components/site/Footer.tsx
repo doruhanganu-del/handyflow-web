@@ -12,6 +12,8 @@ export function Footer() {
         <span>·</span>
         <Link href="/profesionisti" className="hover:text-blue-600 transition-colors">Pentru profesioniști</Link>
         <span>·</span>
+        <Link href="/despre-noi" className="hover:text-blue-600 transition-colors">Despre noi</Link>
+        <span>·</span>
         <Link href="/blog" className="hover:text-blue-600 transition-colors">Blog</Link>
         <span>·</span>
         <Link href="/contact" className="hover:text-blue-600 transition-colors">Contact</Link>
