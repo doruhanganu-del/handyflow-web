@@ -10,6 +10,7 @@ import { getPageHtml } from "@/lib/wordpress";
 import { JsonLd, breadcrumbSchema, itemListSchema, clampDesc } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
 import { PageBlocks } from "@/components/site/PageBlocks";
+import { RichContent } from "@/components/site/RichContent";
 import { ListingCard } from "@/components/site/ListingCard";
 import { getListingsByTrade } from "@/lib/listings";
 import { rankByMembership } from "@/lib/ranking";
@@ -100,9 +101,9 @@ export default async function TradePage({ params }: Props) {
         </header>
 
         {intro && (
-          <div
+          <RichContent
+            html={intro}
             className="prose dark:prose-invert max-w-none prose-a:text-blue-600 mb-8"
-            dangerouslySetInnerHTML={{ __html: intro }}
           />
         )}
 

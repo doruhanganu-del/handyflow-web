@@ -1,5 +1,6 @@
 import { SiteNav } from "./SiteNav";
 import { SiteFooter } from "./SiteFooter";
+import { RichContent } from "./RichContent";
 import { getPageBySlug } from "@/lib/wordpress";
 
 /**
@@ -30,9 +31,9 @@ export async function LegalPage({
           {title}
         </h1>
         {content ? (
-          <div
+          <RichContent
+            html={content}
             className="prose prose-lg dark:prose-invert max-w-none prose-a:text-blue-600"
-            dangerouslySetInnerHTML={{ __html: content }}
           />
         ) : (
           <div className="rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 p-8 text-gray-500 dark:text-gray-400">
