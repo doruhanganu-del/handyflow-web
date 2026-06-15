@@ -59,8 +59,14 @@ const INLINE_SHORTCODES: Record<string, ShortcodeRenderer> = {
  *  3. `<p>[name attrs]</p>`             — a standalone inline shortcode
  *  4. `[name attrs]`                    — an inline shortcode within text
  */
+// Matched in order:
+//  1. `<p>[faq|versus] title</p>` followed by the row paragraphs (`X | Y`) — the
+//     shape Gutenberg produces when each line is its own paragraph block.
+//  2. `[faq|versus] ...body...` raw (e.g. a single Shortcode block).
+//  3. `<p>[name attrs]</p>` standalone inline shortcode.
+//  4. `[name attrs]` inline shortcode within text.
 const SHORTCODE_RE =
-  /<p[^>]*>\s*\[(faq|versus)\]([\s\S]*?)<\/p>|\[(faq|versus)\]([^[<]*)|<p[^>]*>\s*\[(\w+)([^\]]*)\]\s*<\/p>|\[(\w+)([^\]]*)\]/gi;
+  /<p[^>]*>\s*\[(faq|versus)\]([^<]*)<\/p>((?:\s*<p[^>]*>(?!\s*\[)[^<]*\|[^<]*<\/p>)*)|\[(faq|versus)\]([^[<]*)|<p[^>]*>\s*\[(\w+)([^\]]*)\]\s*<\/p>|\[(\w+)([^\]]*)\]/gi;
 
 /** Decode the HTML entities WordPress emits (esp. &#8221; for curly quotes). */
 function decodeEntities(s: string): string {
@@ -96,20 +102,28 @@ export function RichContent({ html, className }: { html: string; className?: str
   let i = 0;
 
   for (const m of src.matchAll(SHORTCODE_RE)) {
-    const blockName = (m[1] ?? m[3])?.toLowerCase();
-    const inlineName = (m[5] ?? m[7])?.toLowerCase();
+    const blockName = (m[1] ?? m[4])?.toLowerCase();
+    const inlineName = (m[6] ?? m[8])?.toLowerCase();
 
     let rendered: React.ReactNode = null;
     if (blockName) {
-      // Rebuild the canonical block text ("[type] title\n body...") and reuse the
-      // shared ACF parser + renderer (FAQ accordion + JSON-LD, versus table, …).
-      const blocks = parseBlockSyntax("/inline", `[${blockName}]${m[2] ?? m[4] ?? ""}`);
+      // Rebuild the canonical block text ("[type] title\n row\n row…") and reuse
+      // the shared ACF parser + renderer (FAQ accordion + JSON-LD, versus table).
+      let body: string;
+      if (m[1]) {
+        // Paragraph-per-line form: title in m[2], the `X | Y` rows in m[3].
+        const rows = [...(m[3] ?? "").matchAll(/<p[^>]*>([^<]*)<\/p>/gi)].map((x) => x[1]);
+        body = decodeEntities([m[2] ?? "", ...rows].join("\n"));
+      } else {
+        body = decodeEntities(m[5] ?? "");
+      }
+      const blocks = parseBlockSyntax("/inline", `[${blockName}]${body}`);
       if (blocks.length) {
         rendered = <BlockList blocks={blocks} className="not-prose my-8 flex flex-col gap-10" />;
       }
     } else if (inlineName) {
       const renderer = INLINE_SHORTCODES[inlineName];
-      if (renderer) rendered = renderer(parseAttrs(m[6] ?? m[8] ?? ""));
+      if (renderer) rendered = renderer(parseAttrs(m[7] ?? m[9] ?? ""));
     }
 
     if (rendered == null) continue; // unknown/invalid: leave the text in place
