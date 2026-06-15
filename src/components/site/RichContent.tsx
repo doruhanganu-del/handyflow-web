@@ -53,20 +53,16 @@ const INLINE_SHORTCODES: Record<string, ShortcodeRenderer> = {
 };
 
 /**
- * Matched in order:
- *  1. `<p>[faq|versus] ...body... </p>` — a multi-line block inside one paragraph
- *  2. `[faq|versus] ...body...`         — raw (e.g. a Shortcode block), up to the next tag/shortcode
- *  3. `<p>[name attrs]</p>`             — a standalone inline shortcode
- *  4. `[name attrs]`                    — an inline shortcode within text
+ * Shortcode matcher, alternatives tried in order:
+ *  1. `<p>[faq|versus] title</p>` + following `X | Y` row paragraphs — what
+ *     Gutenberg emits when each line is its own paragraph block.
+ *  2. `[faq|versus] ...body...` raw (e.g. a single Shortcode block).
+ *  3. `<p>[name attrs]</p>` — a standalone inline shortcode.
+ *  4. `[name attrs]` — an inline shortcode within text.
+ * Row paragraphs may contain inline tags (links/bold); we strip them later.
  */
-// Matched in order:
-//  1. `<p>[faq|versus] title</p>` followed by the row paragraphs (`X | Y`) — the
-//     shape Gutenberg produces when each line is its own paragraph block.
-//  2. `[faq|versus] ...body...` raw (e.g. a single Shortcode block).
-//  3. `<p>[name attrs]</p>` standalone inline shortcode.
-//  4. `[name attrs]` inline shortcode within text.
 const SHORTCODE_RE =
-  /<p[^>]*>\s*\[(faq|versus)\]([^<]*)<\/p>((?:\s*<p[^>]*>(?!\s*\[)[^<]*\|[^<]*<\/p>)*)|\[(faq|versus)\]([^[<]*)|<p[^>]*>\s*\[(\w+)([^\]]*)\]\s*<\/p>|\[(\w+)([^\]]*)\]/gi;
+  /<p[^>]*>\s*\[(faq|versus)\]([^<]*)<\/p>((?:\s*<p[^>]*>(?!\s*\[)(?:(?!<\/p>)[\s\S])*?\|(?:(?!<\/p>)[\s\S])*?<\/p>)*)|\[(faq|versus)\]([^[<]*)|<p[^>]*>\s*\[(\w+)([^\]]*)\]\s*<\/p>|\[(\w+)([^\]]*)\]/gi;
 
 /** Decode the HTML entities WordPress emits (esp. &#8221; for curly quotes). */
 function decodeEntities(s: string): string {
@@ -112,7 +108,7 @@ export function RichContent({ html, className }: { html: string; className?: str
       let body: string;
       if (m[1]) {
         // Paragraph-per-line form: title in m[2], the `X | Y` rows in m[3].
-        const rows = [...(m[3] ?? "").matchAll(/<p[^>]*>([^<]*)<\/p>/gi)].map((x) => x[1]);
+        const rows = [...(m[3] ?? "").matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)].map((x) => x[1].replace(/<[^>]+>/g, ""));
         body = decodeEntities([m[2] ?? "", ...rows].join("\n"));
       } else {
         body = decodeEntities(m[5] ?? "");

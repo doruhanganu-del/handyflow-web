@@ -9,7 +9,9 @@ import { locationSlug, slugify } from "@/lib/trades";
 import { JsonLd, breadcrumbSchema, itemListSchema, clampDesc, placeLabel } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
 import { PageBlocks } from "@/components/site/PageBlocks";
+import { RichContent } from "@/components/site/RichContent";
 import { ListingCard } from "@/components/site/ListingCard";
+import { getPageHtml } from "@/lib/wordpress";
 import { getListingsByLocation } from "@/lib/listings";
 import { rankByMembership } from "@/lib/ranking";
 import { MapPin } from "lucide-react";
@@ -75,10 +77,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function LocalityPage({ params }: Props) {
   const { location } = await params;
-  const [loc, pros, listings] = await Promise.all([
+  const [loc, pros, listings, intro] = await Promise.all([
     getLocality(location),
     fetchPros(location),
     getListingsByLocation(location),
+    getPageHtml(`locatii-meseriasi-${location}`),
   ]);
 
   // 404 only if it is neither a known locality nor has any matching pros/listings.
@@ -123,6 +126,13 @@ export default async function LocalityPage({ params }: Props) {
             <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">{pros.length} specialist(i) în {where}.</p>
           )}
         </header>
+
+        {intro && (
+          <RichContent
+            html={intro}
+            className="prose dark:prose-invert max-w-none prose-a:text-blue-600 mb-8"
+          />
+        )}
 
         {pros.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 p-10 text-center text-gray-500 dark:text-gray-400">
