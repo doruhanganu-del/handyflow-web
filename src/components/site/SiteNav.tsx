@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { ThemeToggle } from "./ThemeToggle";
 
 /** Canonical public top navigation — used on every public page. */
 export function SiteNav() {
@@ -29,6 +30,7 @@ export function SiteNav() {
           >
             Blog
           </Link>
+          <ThemeToggle />
           <Link
             href="/auth/login"
             className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 flex items-center min-h-[44px]"

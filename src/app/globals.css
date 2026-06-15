@@ -1,27 +1,19 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* Dark utilities apply on OS preference (as before) OR inside a `.dark` wrapper,
-   so we can force a dark "band" (e.g. content sections) regardless of theme. */
-@custom-variant dark {
-  @media (prefers-color-scheme: dark) {
-    @slot;
-  }
-  &:where(.dark, .dark *) {
-    @slot;
-  }
-}
+/* Class-based theming: dark styling applies when `.dark` is on <html> (the
+   default) or inside any `.dark` wrapper. An early inline script in the layout
+   sets the class from localStorage, and the sun/moon toggle flips it. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --background: #ffffff;
   --foreground: #171717;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
 }
 
 body {
