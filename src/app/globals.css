@@ -1,6 +1,36 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* Premium palette: remap the neutral ramp (gray-*) to a deeper, cooler SLATE
+   and the success ramp (green-*) to EMERALD, site-wide, in one place. The brand
+   blue stays. This gives the dark theme a navy depth and the light theme a crisp,
+   high-contrast feel without touching individual components. */
+@theme {
+  --color-gray-50: #f8fafc;
+  --color-gray-100: #f1f5f9;
+  --color-gray-200: #e2e8f0;
+  --color-gray-300: #cbd5e1;
+  --color-gray-400: #94a3b8;
+  --color-gray-500: #64748b;
+  --color-gray-600: #475569;
+  --color-gray-700: #334155;
+  --color-gray-800: #1e293b;
+  --color-gray-900: #0f172a;
+  --color-gray-950: #020617;
+
+  --color-green-50: #ecfdf5;
+  --color-green-100: #d1fae5;
+  --color-green-200: #a7f3d0;
+  --color-green-300: #6ee7b7;
+  --color-green-400: #34d399;
+  --color-green-500: #10b981;
+  --color-green-600: #059669;
+  --color-green-700: #047857;
+  --color-green-800: #065f46;
+  --color-green-900: #064e3b;
+  --color-green-950: #022c22;
+}
+
 /* Class-based theming: dark styling applies when `.dark` is on <html> (the
    default) or inside any `.dark` wrapper. An early inline script in the layout
    sets the class from localStorage, and the sun/moon toggle flips it. */
@@ -8,12 +38,12 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0f172a;
 }
 
 .dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #020617;
+  --foreground: #e2e8f0;
 }
 
 body {
