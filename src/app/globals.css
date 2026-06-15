@@ -1,27 +1,14 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* Dark utilities apply on OS preference (as before) OR inside a `.dark` wrapper,
-   so we can force a dark "band" (e.g. content sections) regardless of theme. */
-@custom-variant dark {
-  @media (prefers-color-scheme: dark) {
-    @slot;
-  }
-  &:where(.dark, .dark *) {
-    @slot;
-  }
-}
+/* Fixed mixed design: the site is light by default for EVERY visitor (it no
+   longer follows the OS dark setting). `dark:` utilities apply ONLY inside a
+   `.dark` wrapper, so we deliberately mark certain sections as dark "bands". */
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --background: #ffffff;
   --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {

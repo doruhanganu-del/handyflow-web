@@ -3,7 +3,7 @@ import Link from "next/link";
 /** Canonical public footer — used on every public page. */
 export function Footer() {
   return (
-    <footer className="border-t border-gray-200 dark:border-gray-800 py-8 px-4 text-center text-sm text-gray-500 dark:text-gray-400">
+    <footer className="dark bg-gray-950 border-t border-gray-200 dark:border-gray-800 py-8 px-4 text-center text-sm text-gray-500 dark:text-gray-400">
       <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 mb-3">
         <Link href="/meseriasi" className="hover:text-blue-600 transition-colors">Meseriași</Link>
         <span>·</span>
