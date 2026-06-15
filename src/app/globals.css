@@ -6,15 +6,21 @@
    blue stays. This gives the dark theme a navy depth and the light theme a crisp,
    high-contrast feel without touching individual components. */
 @theme {
-  --color-gray-50: #f8fafc;
+  /* gray-50 doubles as the light page background (warm cream) and the brightest
+     dark-mode text (a pleasant warm-white) — intentionally tinted. */
+  --color-gray-50: #f2ecdd;
   --color-gray-100: #f1f5f9;
-  --color-gray-200: #e2e8f0;
+  /* gray-200 is the main light-theme border — deeper so card/frame edges read
+     clearly against the cream background and white card surfaces. */
+  --color-gray-200: #d3dbe6;
   --color-gray-300: #cbd5e1;
   --color-gray-400: #94a3b8;
   --color-gray-500: #64748b;
   --color-gray-600: #475569;
   --color-gray-700: #334155;
-  --color-gray-800: #1e293b;
+  /* gray-800 is the dark-theme card surface — lifted off the deep base for more
+     contrast/definition between panels and background. */
+  --color-gray-800: #27344a;
   --color-gray-900: #0f172a;
   --color-gray-950: #020617;
 
