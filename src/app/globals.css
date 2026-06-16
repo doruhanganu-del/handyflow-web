@@ -44,7 +44,7 @@
 
 :root {
   --background: #f5f5f0;
-  --foreground: #0f172a;
+  --foreground: #0a0a0a;
 }
 
 .dark {
@@ -69,6 +69,18 @@ body {
    dark bands stay crisp white. Only the background is affected, never text-white. */
 .bg-white:not(:where(.dark, .dark *)) {
   background-color: #e3dcd4;
+}
+
+/* Light theme only: push body/heading text toward black for stronger contrast on
+   the warm background. Scoped out of `.dark` so dark-band text stays light. */
+.text-gray-900:not(:where(.dark, .dark *)) { color: #0a0a0a; }
+.text-gray-800:not(:where(.dark, .dark *)) { color: #14181f; }
+.text-gray-700:not(:where(.dark, .dark *)) { color: #1c222b; }
+.text-gray-600:not(:where(.dark, .dark *)) { color: #333b45; }
+
+/* Light theme only: card/box borders are a crisp 1px blue. */
+.border-gray-200:not(:where(.dark, .dark *)) {
+  border-color: #2563eb;
 }
 
 /* Quote blocks: keep the left bar from @tailwindcss/typography but drop the
