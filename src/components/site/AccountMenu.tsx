@@ -58,7 +58,7 @@ export function AccountMenu() {
               href="/auth/login"
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
+              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600"
             >
               Autentificare
             </Link>
@@ -66,7 +66,7 @@ export function AccountMenu() {
               href="/auth/register"
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="block mt-1 px-3 py-2.5 rounded-lg text-sm font-semibold text-center bg-blue-600 hover:bg-blue-700 text-white"
+              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600"
             >
               Înregistrare
             </Link>

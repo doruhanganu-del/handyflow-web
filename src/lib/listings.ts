@@ -21,6 +21,39 @@ export async function getListingsByTrade(trade: string): Promise<DirectoryListin
   }
 }
 
+/**
+ * Number of public professionals + unclaimed listings per trade slug (a pro/
+ * listing with multiple trades counts once for each). Used for the "N meseriași"
+ * counter on trade cards. Returns {} on failure so callers degrade gracefully.
+ */
+export async function getTradeCounts(): Promise<Record<string, number>> {
+  try {
+    const supabase = await createClient();
+    const [{ data: profData }, { data: listData }] = await Promise.all([
+      supabase
+        .from("web_profiles")
+        .select("trade, trades")
+        .eq("is_trade_public", true)
+        .neq("slug", null)
+        .neq("display_name", "")
+        .limit(5000),
+      supabase.from("directory_listings").select("trade, trades").eq("hidden", false).limit(5000),
+    ]);
+    const counts: Record<string, number> = {};
+    const add = (trade: string | null, trades: string[] | null) => {
+      const set = new Set<string>();
+      if (trade) set.add(trade);
+      for (const t of trades ?? []) if (t) set.add(t);
+      for (const slug of set) counts[slug] = (counts[slug] ?? 0) + 1;
+    };
+    for (const r of (profData ?? []) as { trade: string | null; trades: string[] | null }[]) add(r.trade, r.trades);
+    for (const r of (listData ?? []) as { trade: string | null; trades: string[] | null }[]) add(r.trade, r.trades);
+    return counts;
+  } catch {
+    return {};
+  }
+}
+
 /** Unclaimed listings for a location slug. București aggregates its sectors. */
 export async function getListingsByLocation(location: string): Promise<DirectoryListing[]> {
   try {
