@@ -71,12 +71,15 @@ body {
   background-color: #e3dcd4;
 }
 
-/* Light theme only: push body/heading text toward black for stronger contrast on
-   the warm background. Scoped out of `.dark` so dark-band text stays light. */
+/* Light theme only: gray text reads too faint on the warm backgrounds, so push
+   the whole gray text ramp toward black (keeping only a subtle hierarchy).
+   Scoped out of `.dark` so dark-band/dark-theme text stays light. */
 .text-gray-900:not(:where(.dark, .dark *)) { color: #0a0a0a; }
-.text-gray-800:not(:where(.dark, .dark *)) { color: #14181f; }
-.text-gray-700:not(:where(.dark, .dark *)) { color: #1c222b; }
-.text-gray-600:not(:where(.dark, .dark *)) { color: #333b45; }
+.text-gray-800:not(:where(.dark, .dark *)) { color: #141414; }
+.text-gray-700:not(:where(.dark, .dark *)) { color: #1c1c1c; }
+.text-gray-600:not(:where(.dark, .dark *)) { color: #242424; }
+.text-gray-500:not(:where(.dark, .dark *)) { color: #333333; }
+.text-gray-400:not(:where(.dark, .dark *)) { color: #4d4d4d; }
 
 /* Light theme only: card/box borders are a crisp 1px blue. */
 .border-gray-200:not(:where(.dark, .dark *)) {
