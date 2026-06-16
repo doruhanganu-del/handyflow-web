@@ -22,9 +22,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ro" suppressHydrationWarning>
       <body suppressHydrationWarning className={`${inter.className} min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100`}>
-        {/* Theme: dark by default; apply the saved choice before paint (no flash). */}
+        {/* Theme: light by default; apply the saved choice before paint (no flash). */}
         <Script id="theme-init" strategy="beforeInteractive">
-          {`try{var t=localStorage.getItem('theme');if(t==='light'){document.documentElement.classList.remove('dark');}else{document.documentElement.classList.add('dark');}}catch(e){document.documentElement.classList.add('dark');}`}
+          {`try{var t=localStorage.getItem('theme');if(t==='dark'){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}catch(e){}`}
         </Script>
 
         {/* Consent Mode v2 — deny non-essential storage by DEFAULT, before GTM
