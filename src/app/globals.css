@@ -71,6 +71,13 @@ body {
   background-color: #e3dcd4;
 }
 
+/* When a section is itself a colored band (`.hf-band`, which renders ochre in
+   light), the content/text/FAQ boxes inside it flip to the ivory page tone so
+   they always contrast with the band instead of blending into it. */
+.hf-band .bg-white:not(:where(.dark, .dark *)) {
+  background-color: #f5f5f0;
+}
+
 /* Light theme only: gray text reads too faint on the warm backgrounds, so push
    the whole gray text ramp toward black (keeping only a subtle hierarchy).
    Scoped out of `.dark` so dark-band/dark-theme text stays light. */

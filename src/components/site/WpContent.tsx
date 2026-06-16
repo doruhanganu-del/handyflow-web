@@ -11,7 +11,7 @@ export async function WpContent({ slug }: { slug: string }) {
   const html = await getPageHtml(slug);
   if (!html) return null;
   return (
-    <section className="px-4 py-12 bg-white dark:bg-gray-950">
+    <section className="hf-band px-4 py-12 bg-white dark:bg-gray-950">
       <RichContent
         html={html}
         className="max-w-3xl mx-auto prose prose-lg dark:prose-invert prose-headings:font-bold prose-a:text-blue-600 prose-img:rounded-xl"

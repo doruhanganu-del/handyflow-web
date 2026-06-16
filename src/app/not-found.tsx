@@ -7,7 +7,7 @@ import { Home, Wrench, MapPin, Newspaper } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-gray-950">
+    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-950">
       <SiteNav />
 
       <main className="flex-1 px-4 py-16 sm:py-24">

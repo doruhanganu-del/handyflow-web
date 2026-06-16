@@ -14,7 +14,7 @@ export async function BlogCarousel() {
   if (posts.length === 0) return null;
 
   return (
-    <section className="py-20 px-4 bg-white dark:bg-gray-950">
+    <section className="hf-band py-20 px-4 bg-white dark:bg-gray-950">
       <div className="max-w-6xl mx-auto">
         <div className="flex items-end justify-between gap-4 mb-8">
           <div>
