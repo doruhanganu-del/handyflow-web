@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import Script from "next/script";
 import { JsonLd, organizationSchema, websiteSchema } from "@/lib/seo";
 import { CookieBanner } from "@/components/site/CookieBanner";
+import { FloatingJobRequest } from "@/components/site/FloatingJobRequest";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin", "latin-ext"] });
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         <JsonLd data={[organizationSchema(), websiteSchema()]} />
         {children}
+        <FloatingJobRequest />
         <CookieBanner />
 
         {/* Google Tag Manager (GA4 lives inside GTM) */}

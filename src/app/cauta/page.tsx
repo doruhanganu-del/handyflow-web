@@ -46,7 +46,9 @@ export default async function CautaPage({ searchParams }: Props) {
     .neq("slug", null)
     .neq("display_name", "")
     .limit(1000);
-  if (tradeSlugs.length) query = query.in("trade", tradeSlugs);
+  if (tradeSlugs.length) {
+    query = query.or(`trade.in.(${tradeSlugs.join(",")}),trades.ov.{${tradeSlugs.join(",")}}`);
+  }
   const { data } = await query;
   let pros = (data ?? []) as unknown as DirectoryProfile[];
 

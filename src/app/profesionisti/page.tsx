@@ -13,6 +13,7 @@ import {
   Wrench,
   Check,
   ArrowRight,
+  Mail,
 } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,6 +30,11 @@ const benefits = [
     icon: Search,
     title: "Fii găsit de clienți noi",
     desc: "Apari în directorul public HandyFlow, indexat de Google, când clienții caută un meșter în zona ta.",
+  },
+  {
+    icon: Mail,
+    title: "Cereri de la clienți pe email",
+    desc: "Clienții descriu lucrarea direct pe site, iar tu primești cererea pe email — doar pentru serviciile și localitatea ta. Le contactezi primul.",
   },
   {
     icon: Images,
@@ -66,6 +72,7 @@ const freeFeatures = [
 
 const premiumFeatures = [
   "Tot ce e în Gratuit, plus:",
+  "Cereri de la clienți direct pe email (lead-uri din zona ta)",
   "Fotografii nelimitate în portofoliu",
   "Moderarea recenziilor (aprobi / refuzi)",
   "Certificări și autorizații verificate",

@@ -78,6 +78,8 @@ export interface Profile {
   country: string;
   bio: string | null;
   phone: string | null;
+  /** Where inbound client requests (lead emails) are delivered. Falls back to account email when empty. */
+  notification_email: string | null;
   portfolio_urls: string[];
   avatar_url: string | null;
   // Privacy toggles for public directory

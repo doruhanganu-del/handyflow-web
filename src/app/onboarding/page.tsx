@@ -34,16 +34,14 @@ export default async function OnboardingPage() {
         ? [md.trade]
         : ["electrician"];
 
-  // Clients get a minimal form, prefilled with the name from registration.
-  let initialName = "";
-  if (role === "client") {
-    const { data: prof } = await supabase
-      .from("web_profiles")
-      .select("display_name")
-      .eq("user_id", user.id)
-      .maybeSingle();
-    initialName = (prof as { display_name?: string } | null)?.display_name ?? "";
-  }
+  // Prefill the name from any existing profile row (set at registration / sync),
+  // so the required name field isn't silently empty when the user reaches submit.
+  const { data: prof } = await supabase
+    .from("web_profiles")
+    .select("display_name")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  const initialName = (prof as { display_name?: string } | null)?.display_name?.trim() ?? "";
 
   const isClient = role === "client";
 
@@ -63,7 +61,7 @@ export default async function OnboardingPage() {
           {isClient ? (
             <ClientOnboardingForm userId={user.id} initialName={initialName} />
           ) : (
-            <OnboardingForm userId={user.id} role={role} initialTrades={initialTrades} />
+            <OnboardingForm userId={user.id} role={role} initialTrades={initialTrades} initialName={initialName} />
           )}
         </div>
         <div className="text-center mt-6">

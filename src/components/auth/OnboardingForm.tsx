@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, type FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/client";
@@ -31,9 +31,10 @@ interface Props {
   userId: string;
   role: string;
   initialTrades?: string[];
+  initialName?: string;
 }
 
-export function OnboardingForm({ userId, role, initialTrades }: Props) {
+export function OnboardingForm({ userId, role, initialTrades, initialName }: Props) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -47,11 +48,16 @@ export function OnboardingForm({ userId, role, initialTrades }: Props) {
       country: "RO" as string,
       preferred_currency: "RON" as const,
       communication_tone: "dumneavoastra" as const,
-      display_name: "",
+      display_name: initialName ?? "",
       city: "",
       county: "",
     },
   });
+
+  const goToStep = (s: number) => {
+    setError(null);
+    setStep(s);
+  };
 
   const onSubmit = async (data: FormData) => {
     setSaving(true);
@@ -89,10 +95,30 @@ export function OnboardingForm({ userId, role, initialTrades }: Props) {
     router.push("/dashboard");
   };
 
+  // Submit blocked by validation: jump to the step holding the offending field
+  // and surface a clear message (otherwise the button looks like it does nothing).
+  const onInvalid = (errs: FieldErrors<FormData>) => {
+    if (errs.display_name || errs.trades || errs.phone) {
+      setStep(0);
+      setError("Completează numele și alege cel puțin o meserie.");
+    } else if (errs.city || errs.county || errs.country) {
+      setStep(1);
+      setError("Alege localitatea din listă (apasă pe rezultat).");
+    } else {
+      setError("Verifică datele introduse și încearcă din nou.");
+    }
+  };
+
   const tradeOptions = Object.entries(TRADE_LABELS).map(([v, l]) => ({ value: v, label: l }));
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+    <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="flex flex-col gap-6">
+      {/* Validation/save error — visible on every step */}
+      {error && (
+        <div className="rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 px-4 py-3 text-sm text-red-700 dark:text-red-300">
+          {error}
+        </div>
+      )}
       {/* Step indicator */}
       <div className="flex gap-2 mb-2">
         {STEPS.map((s, i) => (
@@ -143,7 +169,7 @@ export function OnboardingForm({ userId, role, initialTrades }: Props) {
             </div>
           )}
           <Input label="Telefon (opțional)" type="tel" placeholder="+40 700 000 000" {...register("phone")} />
-          <Button type="button" onClick={() => setStep(1)} size="lg" className="w-full">Continuă →</Button>
+          <Button type="button" onClick={() => goToStep(1)} size="lg" className="w-full">Continuă →</Button>
         </>
       )}
 
@@ -169,8 +195,8 @@ export function OnboardingForm({ userId, role, initialTrades }: Props) {
             </select>
           </div>
           <div className="flex gap-3">
-            <Button type="button" variant="secondary" onClick={() => setStep(0)} size="lg" className="flex-1">← Înapoi</Button>
-            <Button type="button" onClick={() => setStep(2)} size="lg" className="flex-1">Continuă →</Button>
+            <Button type="button" variant="secondary" onClick={() => goToStep(0)} size="lg" className="flex-1">← Înapoi</Button>
+            <Button type="button" onClick={() => goToStep(2)} size="lg" className="flex-1">Continuă →</Button>
           </div>
         </>
       )}
@@ -195,14 +221,8 @@ export function OnboardingForm({ userId, role, initialTrades }: Props) {
             <p className="text-xs text-gray-500 dark:text-gray-400">Aplică la ofertele generate automat. Poți schimba per ofertă.</p>
           </div>
 
-          {error && (
-            <div className="rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 px-4 py-3 text-sm text-red-700 dark:text-red-300">
-              {error}
-            </div>
-          )}
-
           <div className="flex gap-3">
-            <Button type="button" variant="secondary" onClick={() => setStep(1)} size="lg" className="flex-1">← Înapoi</Button>
+            <Button type="button" variant="secondary" onClick={() => goToStep(1)} size="lg" className="flex-1">← Înapoi</Button>
             <Button type="submit" loading={saving} size="lg" className="flex-1">Finalizează ✓</Button>
           </div>
         </>

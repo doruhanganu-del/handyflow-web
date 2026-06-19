@@ -47,6 +47,7 @@ export function ProfileEditor({ userId, profile }: Props) {
     county: profile?.county ?? "",
     bio: profile?.bio ?? "",
     phone: profile?.phone ?? "",
+    notification_email: profile?.notification_email ?? "",
     is_name_public: profile?.is_name_public ?? true,
     is_trade_public: profile?.is_trade_public ?? true,
     is_city_public: profile?.is_city_public ?? true,
@@ -164,6 +165,15 @@ export function ProfileEditor({ userId, profile }: Props) {
                 <span className="text-[10px] text-gray-400">Public</span>
               </div>
             </div>
+
+            <Input
+              label="Email pentru cereri de la clienți"
+              type="email"
+              value={form.notification_email}
+              onChange={(e) => setForm((f) => ({ ...f, notification_email: e.target.value }))}
+              placeholder="lasă gol pentru a folosi emailul contului"
+              hint="Aici primești cererile trimise de clienți (beneficiu PRO). Nu este afișat public."
+            />
 
           </div>
         </Card>

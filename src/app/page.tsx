@@ -9,6 +9,7 @@ import { SearchFilters } from "@/components/site/SearchFilters";
 import { WpContent } from "@/components/site/WpContent";
 import { PageBlocks } from "@/components/site/PageBlocks";
 import { ProBenefitsModal } from "@/components/site/ProBenefitsModal";
+import { JobRequestModal } from "@/components/site/JobRequestModal";
 import { INDEX_TRADES } from "@/lib/trades";
 import { withSeoOverride } from "@/lib/seo-data";
 import { Wrench, Search } from "lucide-react";
@@ -60,6 +61,14 @@ export default function HomePage() {
               </div>
             </Link>
           </div>
+
+          {/* Quick request — fills the form and notifies matching pros by email */}
+          <div className="mt-6 flex flex-col items-center gap-2">
+            <JobRequestModal label="Cere o ofertă gratuit în 1 minut" />
+            <p className="text-sm text-gray-400 dark:text-gray-500">
+              Descrie lucrarea, iar noi anunțăm meseriașii potriviți din zona ta.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -86,7 +95,7 @@ export default function HomePage() {
           <div className="grid sm:grid-cols-2 gap-4 max-w-xl mx-auto">
             {[
               { label: "Gratuit", desc: "Cont gratuit pe viață · listare de bază", price: "0 RON", highlight: false },
-              { label: "PRO", desc: "Promovat în top · recenzii · app nelimitat", price: "49 RON/lună", highlight: true },
+              { label: "PRO", desc: "Cereri clienți pe email · promovat în top · recenzii · app nelimitat", price: "49 RON/lună", highlight: true },
             ].map(({ label, desc, price, highlight }) => (
               <div
                 key={label}

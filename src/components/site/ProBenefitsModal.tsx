@@ -3,10 +3,11 @@
 import { useState } from "react";
 import {
   X, Crown, TrendingUp, Eye, Star, Smartphone, FileText, Users, MessageCircle,
-  CheckCircle2, MapPin, Wallet, FileSignature, Wrench, ArrowRight,
+  CheckCircle2, MapPin, Wallet, FileSignature, Wrench, ArrowRight, Mail,
 } from "lucide-react";
 
 const PRO_BENEFITS = [
+  { icon: Mail, text: "Primești cereri de la clienți direct pe email — lucrări din zona ta" },
   { icon: TrendingUp, text: "Promovare în topul listei de meseriași" },
   { icon: Eye, text: "Vizibilitate mai mare în directorul HandyFlow" },
   { icon: Star, text: "Recenzii de la clienți — le aprobi și se afișează pe profilul tău public" },
