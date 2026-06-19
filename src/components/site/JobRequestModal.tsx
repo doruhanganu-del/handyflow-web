@@ -35,8 +35,8 @@ const Chip = ({
     onClick={onClick}
     className={`px-3.5 py-2 rounded-xl border text-sm font-medium transition-colors ${
       active
-        ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
-        : "border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:border-blue-300"
+        ? "border-blue-500 bg-blue-600 text-white shadow-sm"
+        : "border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:border-blue-400 hover:text-blue-600"
     }`}
   >
     {children}
@@ -242,7 +242,7 @@ export function JobRequestModal({
                 </button>
               </div>
             ) : (
-              <div className="px-6 py-5 space-y-5">
+              <div className="px-6 py-5 space-y-5 bg-gray-100 dark:bg-gray-900">
                 {/* Locality */}
                 <div>
                   <LocalityPicker value={locality} onChange={setLocality} label="Localitatea lucrării" />
@@ -265,7 +265,7 @@ export function JobRequestModal({
                 {/* Trades (multi) */}
                 <div className="flex flex-col gap-2">
                   <FieldLabel>Ce lucrări dorești? (poți alege mai multe)</FieldLabel>
-                  <div className="flex flex-wrap gap-2 max-h-44 overflow-y-auto p-1 rounded-xl border border-gray-100 dark:border-gray-700">
+                  <div className="flex flex-wrap gap-2 max-h-44 overflow-y-auto p-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
                     {TRADES.map((t) => (
                       <Chip key={t.slug} active={trades.includes(t.slug)} onClick={() => toggleTrade(t.slug)}>
                         {t.label}
