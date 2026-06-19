@@ -42,7 +42,7 @@ export function RegisterForm() {
     }
     const supabase = createClient();
 
-    const { error } = await supabase.auth.signUp({
+    const { data: signUpData, error } = await supabase.auth.signUp({
       email: data.email,
       password: data.password,
       options: {
@@ -61,7 +61,16 @@ export function RegisterForm() {
       return;
     }
 
-    router.push(`/auth/verify-email?email=${encodeURIComponent(data.email)}`);
+    // When "Confirm email" is OFF in Supabase, signUp returns an active session
+    // and no confirmation email is sent → the user is already logged in, so go
+    // straight to onboarding. Otherwise (confirmation ON), send them to check
+    // their inbox. This works in both Supabase configurations.
+    if (signUpData.session) {
+      router.push("/onboarding");
+      router.refresh();
+    } else {
+      router.push(`/auth/verify-email?email=${encodeURIComponent(data.email)}`);
+    }
   };
 
   return (
