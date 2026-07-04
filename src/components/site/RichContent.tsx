@@ -11,9 +11,10 @@ import { INDEX_TRADES } from "@/lib/trades";
  *
  * Two flavours:
  *  - Inline single-token shortcodes: `[search]`, `[cta ...attrs]`.
- *  - Multi-line block shortcodes: `[faq]` / `[versus]`, written across several
- *    lines (best authored in a Gutenberg "Shortcode" block). These reuse the
- *    same parser and renderer as the ACF content blocks.
+ *  - Multi-line block shortcodes: `[faq]` / `[versus]` / `[cta]`, written across
+ *    several lines (best authored in a Gutenberg "Shortcode" block). These reuse
+ *    the same parser and renderer as the ACF content blocks, so the full block
+ *    vocabulary works from Gutenberg with no ACF field required.
  *
  * WordPress outputs unregistered shortcodes verbatim in `content.rendered`, so
  * the bracket text reaches us intact. Standalone shortcodes are often wrapped by
@@ -54,15 +55,18 @@ const INLINE_SHORTCODES: Record<string, ShortcodeRenderer> = {
 
 /**
  * Shortcode matcher, alternatives tried in order:
- *  1. `<p>[faq|versus] title</p>` + following `X | Y` row paragraphs — what
+ *  1. `<p>[faq|versus|cta] title</p>` + following `X | Y` row paragraphs — what
  *     Gutenberg emits when each line is its own paragraph block.
- *  2. `[faq|versus] ...body...` raw (e.g. a single Shortcode block).
+ *  2. `[faq|versus|cta] ...body...` raw (e.g. a single Shortcode block).
  *  3. `<p>[name attrs]</p>` — a standalone inline shortcode.
  *  4. `[name attrs]` — an inline shortcode within text.
  * Row paragraphs may contain inline tags (links/bold); we strip them later.
+ * The bare `[cta]` block form (attrs on following `text:` / `button:` lines) is
+ * matched here; the inline `[cta title="…" button="…" href="…"]` form has a
+ * space after the name so it falls through to the inline alternatives instead.
  */
 const SHORTCODE_RE =
-  /<p[^>]*>\s*\[(faq|versus)\]([^<]*)<\/p>((?:\s*<p[^>]*>(?!\s*\[)(?:(?!<\/p>)[\s\S])*?\|(?:(?!<\/p>)[\s\S])*?<\/p>)*)|\[(faq|versus)\]([^[<]*)|<p[^>]*>\s*\[(\w+)([^\]]*)\]\s*<\/p>|\[(\w+)([^\]]*)\]/gi;
+  /<p[^>]*>\s*\[(faq|versus|cta)\]([^<]*)<\/p>((?:\s*<p[^>]*>(?!\s*\[)(?:(?!<\/p>)[\s\S])*?\|(?:(?!<\/p>)[\s\S])*?<\/p>)*)|\[(faq|versus|cta)\]([^[<]*)|<p[^>]*>\s*\[(\w+)([^\]]*)\]\s*<\/p>|\[(\w+)([^\]]*)\]/gi;
 
 /** Decode the HTML entities WordPress emits (esp. &#8221; for curly quotes). */
 function decodeEntities(s: string): string {

@@ -100,13 +100,6 @@ export default async function TradePage({ params }: Props) {
           )}
         </header>
 
-        {intro && (
-          <RichContent
-            html={intro}
-            className="prose dark:prose-invert max-w-none prose-a:text-blue-600 mb-8"
-          />
-        )}
-
         {locations.size > 0 && (
           <div className="mb-8">
             <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-1.5">
@@ -157,6 +150,13 @@ export default async function TradePage({ params }: Props) {
               ))}
             </div>
           </section>
+        )}
+
+        {intro && (
+          <RichContent
+            html={intro}
+            className="prose dark:prose-invert max-w-none prose-a:text-blue-600 mt-12"
+          />
         )}
 
         <div className="mt-12">

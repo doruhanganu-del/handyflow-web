@@ -8,7 +8,10 @@ import { ProfileCard, PROFILE_CARD_COLUMNS, type DirectoryProfile } from "@/comp
 import { isValidTradeSlug, tradeLabel, locationSlug, locationLabel } from "@/lib/trades";
 import { JsonLd, breadcrumbSchema, itemListSchema, clampDesc } from "@/lib/seo";
 import { withSeoOverride } from "@/lib/seo-data";
+import { PageBlocks } from "@/components/site/PageBlocks";
+import { RichContent } from "@/components/site/RichContent";
 import { ListingCard } from "@/components/site/ListingCard";
+import { getPageHtml } from "@/lib/wordpress";
 import { getListingsByTradeLocation } from "@/lib/listings";
 import { rankByMembership } from "@/lib/ranking";
 
@@ -58,7 +61,12 @@ export default async function TradeLocationPage({ params }: Props) {
   // Avoid thin/empty indexable pages.
   if (matched.length === 0) notFound();
 
-  const listings = await getListingsByTradeLocation(trade, location);
+  const [listings, intro] = await Promise.all([
+    getListingsByTradeLocation(trade, location),
+    // Optional per-page editable content, managed in WordPress
+    // (Page slug "meseriasi-<trade>-<location>").
+    getPageHtml(`meseriasi-${trade}-${location}`),
+  ]);
   const { sorted: ranked, promoted } = await rankByMembership(matched);
 
   return (
@@ -122,6 +130,17 @@ export default async function TradeLocationPage({ params }: Props) {
             </div>
           </section>
         )}
+
+        {intro && (
+          <RichContent
+            html={intro}
+            className="prose dark:prose-invert max-w-none prose-a:text-blue-600 mt-12"
+          />
+        )}
+
+        <div className="mt-12">
+          <PageBlocks path={`/meseriasi/${trade}/${location}`} />
+        </div>
       </div>
       <SiteFooter />
     </div>

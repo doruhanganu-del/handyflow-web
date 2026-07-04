@@ -127,13 +127,6 @@ export default async function LocalityPage({ params }: Props) {
           )}
         </header>
 
-        {intro && (
-          <RichContent
-            html={intro}
-            className="prose dark:prose-invert max-w-none prose-a:text-blue-600 mb-8"
-          />
-        )}
-
         {pros.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 p-10 text-center text-gray-500 dark:text-gray-400">
             <p className="mb-4">Fii primul specialist din {name} pe HandyFlow.</p>
@@ -168,6 +161,13 @@ export default async function LocalityPage({ params }: Props) {
               ))}
             </div>
           </section>
+        )}
+
+        {intro && (
+          <RichContent
+            html={intro}
+            className="prose dark:prose-invert max-w-none prose-a:text-blue-600 mt-12"
+          />
         )}
 
         <div className="mt-12">
